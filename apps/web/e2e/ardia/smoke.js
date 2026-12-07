@@ -2,7 +2,7 @@
 //
 // Run through `bun run test:e2e` (e2e/run.sh opens the tab and calls
 // `ardia browse script`). The script runs outside the page: every `page.*`
-// call is a browse command, so keep DOM work inside `page.$eval` / `page.$$eval`.
+// call is a browse command, so keep DOM work inside `page.evaluate`.
 //
 // It is language-agnostic on purpose: Ardia uses the real browser's
 // Accept-Language, so the site may render English or Italian.
@@ -48,7 +48,7 @@ async function waitForPath(path, timeout = 15_000) {
 assert(pathOf(start.href) === "/", `the test tab should start on the home page, got ${start.href}`);
 ok("home page opened");
 
-const lang = await p.$eval("html", (html) => html.getAttribute("lang"));
+const lang = await p.evaluate(() => document.documentElement.getAttribute("lang"));
 assert(lang === "en" || lang === "it", `expected the html lang to be en or it, got ${lang}`);
 ok(`html lang is ${lang}`);
 
@@ -59,15 +59,17 @@ assert(
 );
 ok("document title names Marco Procopio");
 
-const heading = await p.$eval("h1", (h1) => (h1.textContent || "").replace(/\s+/g, " ").trim());
+const heading = await p.evaluate(() =>
+  (document.querySelector("h1")?.textContent || "").replace(/\s+/g, " ").trim(),
+);
 assert(
   heading.includes("Marco") && heading.includes("Procopio"),
   `expected the home h1 to name Marco Procopio, got "${heading}"`,
 );
 ok("home hero names Marco Procopio");
 
-const nav = await p.$$eval('nav[aria-label="Pages"] a', (links) =>
-  links.map((link) => ({
+const nav = await p.evaluate(() =>
+  [...document.querySelectorAll('nav[aria-label="Pages"] a')].map((link) => ({
     href: link.getAttribute("href"),
     label: (link.textContent || "").trim(),
   })),
@@ -83,8 +85,8 @@ assert(
 );
 ok("page navigation has index, work, me and about");
 
-const homeLinks = await p.$$eval("main a[href]", (links) =>
-  links.map((link) => link.getAttribute("href")),
+const homeLinks = await p.evaluate(() =>
+  [...document.querySelectorAll("main a[href]")].map((link) => link.getAttribute("href")),
 );
 assert(
   homeLinks.includes("mailto:procopiomarco@protonmail.com"),
@@ -109,19 +111,24 @@ await p.click('nav[aria-label="Pages"] a[href="/work"]');
 await waitForPath("/work");
 ok("clicking work reaches /work");
 
-const workHeading = await p.$eval("h1", (h1) => (h1.textContent || "").trim());
+const workHeading = await p.evaluate(() =>
+  (document.querySelector("h1")?.textContent || "").trim(),
+);
 assert(
   workHeading.includes("Work") || workHeading.includes("Lavori"),
   `expected the work heading, got "${workHeading}"`,
 );
-const currentPage = await p.$eval('nav[aria-label="Pages"] a[aria-current="page"]', (link) =>
-  link.getAttribute("href"),
+const currentPage = await p.evaluate(
+  () =>
+    document
+      .querySelector('nav[aria-label="Pages"] a[aria-current="page"]')
+      ?.getAttribute("href") ?? null,
 );
 assert(currentPage === "/work", `expected /work to be marked current, got ${currentPage}`);
 ok("work page renders and its nav link is current");
 
-const rows = await p.$$eval("main ul li", (items) =>
-  items.map((item) => {
+const rows = await p.evaluate(() =>
+  [...document.querySelectorAll("main ul li")].map((item) => {
     // The first span is the decorative rule above the row; the name is the
     // first span with text in it.
     const name = Array.from(item.querySelectorAll("span")).find((span) =>
@@ -159,7 +166,9 @@ await p.click('nav[aria-label="Pages"] a[href="/about"]');
 await waitForPath("/about");
 ok("clicking about reaches /about");
 
-const aboutHeading = await p.$eval("h1", (h1) => (h1.textContent || "").trim());
+const aboutHeading = await p.evaluate(() =>
+  (document.querySelector("h1")?.textContent || "").trim(),
+);
 assert(
   aboutHeading.includes("ciao") || aboutHeading.includes("scrivimi"),
   `expected the about heading, got "${aboutHeading}"`,
