@@ -22,6 +22,12 @@ case "$port" in
 esac
 
 # Ardia lives on macOS for now; don't fail CI or Linux checkouts without it.
+# The Mac plugin links the CLI into ~/.local/bin, which is not always on a
+# non-interactive shell's PATH.
+if ! command -v ardia >/dev/null 2>&1 && [ -x "${HOME:-}/.local/bin/ardia" ]; then
+  PATH="${HOME}/.local/bin:${PATH}"
+fi
+
 if ! command -v ardia >/dev/null 2>&1; then
   echo "ardia CLI not found: skipping the Ardia browser smoke test." >&2
   exit 0
