@@ -6,7 +6,8 @@
     "dev": "next dev --port 3001",
     "build": "next build",
     "start": "next start",
-    "test:e2e": "playwright test"
+    "test:e2e": "bash e2e/run.sh",
+    "test:e2e:playwright": "playwright test"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.3.5",

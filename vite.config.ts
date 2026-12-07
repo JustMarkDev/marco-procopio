@@ -26,7 +26,7 @@ export default defineConfig({
     sortPackageJson: true,
   },
   test: {
-    // Playwright specs run through `bun run test:e2e`, not vitest.
+    // Browser E2E specs (Ardia via test:e2e, Playwright via test:e2e:playwright) run outside vitest.
     exclude: ["**/node_modules/**", "**/e2e/**", "apps/web/.next/**"],
   },
   staged: {

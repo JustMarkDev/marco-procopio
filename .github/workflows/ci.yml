@@ -54,5 +54,5 @@ jobs:
           key: nextjs-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ hashFiles('apps/web/src/**', 'apps/web/*.ts', 'apps/web/*.mjs') }}
           restore-keys: |
             nextjs-${{ runner.os }}-${{ hashFiles('bun.lock') }}-
-      - run: bun run test:e2e
+      - run: bun run test:e2e:playwright
         working-directory: apps/web
