@@ -30,6 +30,7 @@
     "lint": "vp lint",
     "format": "vp fmt",
     "test": "vp test run --passWithNoTests",
+    "formal": "tla \"verification/tla/*.tla.ts\" -noTE",
     "test:e2e": "vp run --filter web test:e2e",
     "staged": "vp staged",
     "hooks:setup": "vp config",
@@ -41,6 +42,7 @@
     "@marco-procopio/config": "workspace:*",
     "@types/node": "catalog:",
     "rolldown": "1.4.0",
+    "tla": "0.0.22",
     "typescript": "catalog:",
     "varlock": "catalog:",
     "vite": "catalog:",
@@ -56,5 +58,8 @@
       "version": "1.4.4",
       "onFail": "download"
     }
+  },
+  "patchedDependencies": {
+    "tla@0.0.22": "patches/tla@0.0.22.patch"
   }
 }
