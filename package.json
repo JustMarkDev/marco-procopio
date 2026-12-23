@@ -30,6 +30,7 @@
     "lint": "vp lint",
     "format": "vp fmt",
     "test": "vp test run --passWithNoTests",
+    "test:tear": "vp test run apps/web/language.property.test.ts",
     "formal": "tla \"verification/tla/*.tla.ts\" -noTE",
     "test:e2e": "vp run --filter web test:e2e",
     "staged": "vp staged",
@@ -39,6 +40,7 @@
     "prepare": "vp config"
   },
   "devDependencies": {
+    "@anomaly/tear": "0.3.1",
     "@marco-procopio/config": "workspace:*",
     "@types/node": "catalog:",
     "rolldown": "1.4.0",
