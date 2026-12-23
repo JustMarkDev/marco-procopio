@@ -17,7 +17,10 @@ const slugOf = (r: Rated) => r.movie.ids.slug;
 /** The best `top` rated films: highest first, most recent rating first on ties, with the rules above. */
 export function pickShelf<T extends Rated>(ratings: readonly T[], top: number): T[] {
   const visible = ratings
-    .toSorted((a, b) => b.rating - a.rating || b.rated_at.localeCompare(a.rated_at))
+    .toSorted(
+      (a, b) =>
+        b.rating - a.rating || (a.rated_at < b.rated_at ? 1 : a.rated_at > b.rated_at ? -1 : 0),
+    )
     .filter((r) => !HIDDEN.has(slugOf(r)));
   const pinned = PINNED.flatMap((slug) => visible.filter((r) => slugOf(r) === slug));
   const rest = visible.filter((r) => !PINNED.includes(slugOf(r)));
@@ -25,13 +28,17 @@ export function pickShelf<T extends Rated>(ratings: readonly T[], top: number): 
   for (const series of SERIES) {
     const first = shelf.findIndex((r) => series.includes(slugOf(r)));
     if (first === -1) continue;
+    const kept = series.filter((slug) => shelf.some((r) => slugOf(r) === slug));
     // Members already in, plus earlier ones missing but rated.
-    const members = series.filter(
+    const added = series.filter(
       (slug, i) =>
-        shelf.some((r) => slugOf(r) === slug) ||
-        (series.slice(i + 1).some((later) => shelf.some((r) => slugOf(r) === later)) &&
-          visible.some((r) => slugOf(r) === slug)),
+        !kept.includes(slug) &&
+        series.slice(i + 1).some((later) => kept.includes(later)) &&
+        visible.some((r) => slugOf(r) === slug),
     );
+    const room = Math.max(0, top - first - kept.length);
+    const chosen = added.slice(Math.max(0, added.length - room));
+    const members = series.filter((slug) => kept.includes(slug) || chosen.includes(slug));
     const others = shelf.filter((r) => !series.includes(slugOf(r)));
     shelf = [
       ...others.slice(0, first),

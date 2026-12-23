@@ -45,3 +45,25 @@ test("a saga that misses the shelf adds nothing", () => {
   const shelf = pickShelf([film("a", 10), film("b", 9), film("john-wick-2014", 7)], 2);
   expect(slugs(shelf)).toEqual(["a", "b"]);
 });
+
+test("a saga does not replace the later film that made the shelf", () => {
+  const wick1 = "john-wick-2014";
+  const wick2 = "john-wick-chapter-2-2017";
+  const wick3 = "john-wick-chapter-3-parabellum-2019";
+  expect(slugs(pickShelf([film(wick2, 9), film(wick1, 7)], 1))).toEqual([wick2]);
+  expect(slugs(pickShelf([film("a", 10), film(wick3, 9), film(wick1, 7)], 2))).toEqual([
+    "a",
+    wick3,
+  ]);
+  expect(
+    slugs(pickShelf([film("interstellar-2014", 8), film(wick3, 9), film(wick1, 7)], 2)),
+  ).toEqual(["interstellar-2014", wick3]);
+});
+
+test("earlier rated films do not push out a later saga film already on the shelf", () => {
+  const wick1 = "john-wick-2014";
+  const wick2 = "john-wick-chapter-2-2017";
+  const wick3 = "john-wick-chapter-3-parabellum-2019";
+  const shelf = pickShelf([film(wick1, 10), film(wick3, 9), film(wick2, 1)], 2);
+  expect(slugs(shelf)).toEqual([wick1, wick3]);
+});

@@ -8,16 +8,16 @@
     ],
     "catalog": {
       "typescript": "^7.0.2",
-      "@types/node": "^26.6.5",
-      "varlock": "1.23.0",
+      "@types/node": "^26.6.11",
+      "varlock": "1.25.0",
       "react": "^19.3.1",
       "react-dom": "^19.3.1",
-      "@tailwindcss/postcss": "^4.3.3",
-      "@types/react": "^19.3.0",
+      "@tailwindcss/postcss": "^4.3.5",
+      "@types/react": "^19.3.3",
       "@types/react-dom": "^19.3.0",
       "tailwindcss": "^4.3.3",
       "vite": "npm:@voidzero-dev/vite-plus-core@1.1.0",
-      "vite-plus": "1.4.0"
+      "vite-plus": "1.9.0"
     }
   },
   "type": "module",
@@ -31,6 +31,7 @@
     "format": "vp fmt",
     "test": "vp test run --passWithNoTests",
     "test:tear": "vp test run apps/web/language.property.test.ts",
+    "formal": "tla \"verification/tla/*.tla.ts\" -noTE",
     "test:e2e": "vp run --filter web test:e2e",
     "staged": "vp staged",
     "hooks:setup": "vp config",
@@ -42,7 +43,8 @@
     "@anomaly/tear": "0.3.1",
     "@marco-procopio/config": "workspace:*",
     "@types/node": "catalog:",
-    "rolldown": "1.2.15",
+    "rolldown": "1.4.0",
+    "tla": "0.0.22",
     "typescript": "catalog:",
     "varlock": "catalog:",
     "vite": "catalog:",
@@ -58,5 +60,8 @@
       "version": "1.4.4",
       "onFail": "download"
     }
+  },
+  "patchedDependencies": {
+    "tla@0.0.22": "patches/tla@0.0.22.patch"
   }
 }
