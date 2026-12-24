@@ -16,7 +16,7 @@
       "@types/react": "^19.3.4",
       "@types/react-dom": "^19.3.0",
       "tailwindcss": "^4.3.3",
-      "vite": "npm:@voidzero-dev/vite-plus-core@1.1.0",
+      "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000",
       "vite-plus": "1.11.0"
     }
   },
@@ -44,7 +44,7 @@
     "@marco-procopio/config": "workspace:*",
     "@types/node": "catalog:",
     "rolldown": "1.5.1",
-    "tla": "3.0.0",
+    "tla": "0.0.22",
     "typescript": "catalog:",
     "varlock": "catalog:",
     "vite": "catalog:",
