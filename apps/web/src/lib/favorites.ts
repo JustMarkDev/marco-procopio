@@ -9,15 +9,14 @@ export type Favorite = {
   title: string;
   href: string;
   image?: string;
-  meta: string;
 };
 
-const TOP = 10;
+const TOP = 8;
 
-const TraktRatings = Schema.Array(
+const TraktFavorites = Schema.Array(
   Schema.Struct({
-    rating: Schema.Number,
-    rated_at: Schema.String,
+    rank: Schema.Number,
+    listed_at: Schema.String,
     movie: Schema.Struct({
       title: Schema.String,
       ids: Schema.Struct({ slug: Schema.String }),
@@ -32,8 +31,8 @@ const trakt = () =>
   !ENV.TRAKT_CLIENT_ID || !profiles.trakt
     ? Effect.succeed([])
     : fetchJson(
-        `https://api.trakt.tv/users/${profiles.trakt}/ratings/movies?extended=images`,
-        TraktRatings,
+        `https://api.trakt.tv/users/${profiles.trakt}/favorites/movies?extended=images`,
+        TraktFavorites,
         {
           headers: {
             "Content-Type": "application/json",
@@ -43,14 +42,20 @@ const trakt = () =>
           },
         },
       ).pipe(
-        Effect.map((ratings) =>
-          pickShelf(ratings, TOP).map(({ rating, movie }): Favorite => {
+        Effect.map((favorites) =>
+          pickShelf(
+            favorites.map(({ rank, listed_at, movie }) => ({
+              rating: -rank,
+              rated_at: listed_at,
+              movie,
+            })),
+            TOP,
+          ).map(({ movie }): Favorite => {
             const poster = movie.images?.poster?.[0];
             return {
               title: movie.title,
               href: `https://trakt.tv/movies/${movie.ids.slug}`,
               image: poster && (poster.startsWith("http") ? poster : `https://${poster}`),
-              meta: `${rating}/10`,
             };
           }),
         ),

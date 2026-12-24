@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 
 import type { Lang } from "@/lib/content";
@@ -44,32 +43,4 @@ export function ago(lang: Lang, ms: number) {
   const hours = Math.round(minutes / 60);
   if (Math.abs(hours) < 24) return rtf.format(hours, "hour");
   return rtf.format(Math.round(hours / 24), "day");
-}
-
-const BARS = [
-  [0.35, 1, 0.5, 0.85, 0.35],
-  [0.8, 0.3, 1, 0.45, 0.8],
-  [0.5, 0.9, 0.3, 1, 0.5],
-  [0.9, 0.45, 0.75, 0.3, 0.9],
-];
-
-export function Equalizer({ playing, size = 18 }: { playing: boolean; size?: number }) {
-  return (
-    <span aria-hidden className="flex items-end gap-[2px]" style={{ height: size, width: size }}>
-      {BARS.map((frames, i) => (
-        <motion.span
-          key={i}
-          className="w-full origin-bottom rounded-full bg-dz-accent"
-          style={{ height: "100%" }}
-          initial={{ scaleY: 0.3 }}
-          animate={playing ? { scaleY: frames } : { scaleY: [0.3, 0.45, 0.3][i % 3] }}
-          transition={
-            playing
-              ? { duration: 1.1 + i * 0.17, repeat: Infinity, ease: "easeInOut" }
-              : { duration: 0.6 }
-          }
-        />
-      ))}
-    </span>
-  );
 }
