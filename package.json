@@ -8,16 +8,16 @@
     ],
     "catalog": {
       "typescript": "^7.0.2",
-      "@types/node": "^26.6.11",
-      "varlock": "1.25.0",
+      "@types/node": "^26.6.12",
+      "varlock": "1.26.0",
       "react": "^19.3.1",
       "react-dom": "^19.3.1",
       "@tailwindcss/postcss": "^4.3.5",
-      "@types/react": "^19.3.3",
+      "@types/react": "^19.3.4",
       "@types/react-dom": "^19.3.0",
       "tailwindcss": "^4.3.3",
       "vite": "npm:@voidzero-dev/vite-plus-core@1.1.0",
-      "vite-plus": "1.9.0"
+      "vite-plus": "1.11.0"
     }
   },
   "type": "module",
@@ -43,8 +43,8 @@
     "@anomaly/tear": "0.3.1",
     "@marco-procopio/config": "workspace:*",
     "@types/node": "catalog:",
-    "rolldown": "1.4.0",
-    "tla": "0.0.22",
+    "rolldown": "1.5.1",
+    "tla": "3.0.0",
     "typescript": "catalog:",
     "varlock": "catalog:",
     "vite": "catalog:",
