@@ -3,7 +3,6 @@ import type { ComponentProps } from "react";
 
 import { pagePath, type Page } from "@/lib/copy";
 
-/** A link to another page by name. */
 export function PageLink({
   to,
   ...props

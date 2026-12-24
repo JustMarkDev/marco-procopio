@@ -3,15 +3,12 @@ import { notFound } from "next/navigation";
 
 import { langs, type Lang } from "@/lib/content";
 
-/** The `[lang]` route param, or a 404 for anything the rewrites in next.config.ts wouldn't produce. */
 export const asLang = (value: string): Lang =>
   langs.includes(value as Lang) ? (value as Lang) : notFound();
 
-/** Pages in navigation order. Moving right through the list is "forward". */
 export const pages = ["index", "work", "me", "about"] as const;
 export type Page = (typeof pages)[number];
 
-/** Public URL of a page. The language segment is added by the rewrites in next.config.ts, never shown. */
 export const pagePath = (page: Page) => (page === "index" ? "/" : `/${page}`) as Route;
 
 export const pageFromPath = (path: string): Page => {

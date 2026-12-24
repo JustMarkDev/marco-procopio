@@ -22,7 +22,6 @@ const press = {
   transition: { type: "spring", stiffness: 500, damping: 30 },
 } as const;
 
-/** Quick contact row for the home page: CV download, email and the two profiles. */
 export function QuickLinks({ cv, cvHref }: { cv: string; cvHref: string }) {
   return (
     <div

@@ -9,21 +9,11 @@ import { ART_BOX, ART_SIZES } from "./art-image";
 import { BG, common, cover, createProgram, loadTexture, type Loaded, type Mask } from "./gl";
 import { scenes } from "./scenes";
 
-/** Trail points kept for the veil; also the shader's array size. */
 const TRAIL = 24;
-/** How long a trail point takes to knit back into dither, in ms. */
 const LIFE = 900;
-/** Reveal radius around the pointer, in CSS pixels. */
 const RADIUS = 110;
-/** Page-to-page crossfade, in ms. */
 const FADE = 650;
 
-// Dithered art that crossfades between pages (A outgoing, B incoming). Around the
-// pointer the dither burns through to the real photo, in Bayer order, and knits back
-// cell by cell as the trail fades. The reveal follows the art's own fade mask, so it
-// only happens on the image, never behind the text. Each layer is cropped into its own
-// frame: the whole canvas on desktop, a viewport-sized band on phones, where pages
-// are taller than the screen and the crop would otherwise change with their length.
 const fragment = `${common}
 uniform sampler2D u_texA;
 uniform sampler2D u_texB;
@@ -97,14 +87,11 @@ void main() {
 
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-/** Full-page dithered art behind every page. */
 export function ArtStage() {
   const ref = useRef<HTMLCanvasElement>(null);
   const show = useRef<(page: Page) => void>(() => {});
   const page = pageFromPath(usePathname());
-  // The page to show once the shader is ready, which can be after a navigation.
   const latest = useRef(page);
-  // Bumped when the browser restores a lost context, to set everything up again.
   const [generation, setGeneration] = useState(0);
 
   useEffect(() => {
@@ -113,7 +100,6 @@ export function ArtStage() {
     if (!canvas || !gl) return;
     const start = ({ program, u }: Awaited<ReturnType<typeof createProgram>>) => {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      // Device pixels, so the revealed photo is sharp; the dither cell stays 3 CSS px.
       const dpr = Math.min(devicePixelRatio, 2);
 
       gl.uniform1f(u("u_px"), 3 * dpr);
@@ -129,8 +115,6 @@ export function ArtStage() {
       const texture = (p: Page) => {
         if (!textures.has(p)) {
           const loading = loadTexture(gl, scenes[p].src, ART_BOX, ART_SIZES);
-          // A failed load is forgotten so the next visit retries; handling it here also
-          // keeps the warm-up preload from raising unhandled rejections.
           loading.catch(() => textures.delete(p));
           textures.set(p, loading);
         }
@@ -157,7 +141,6 @@ export function ArtStage() {
         const mask: Mask = narrow ? scene.mobileMask : scene.mask;
         const focus = narrow ? scene.mobileFocus : scene.focus;
         const frame = narrow ? scene.mobileFrame : undefined;
-        // clientHeight stays put while mobile toolbars slide in and out, unlike innerHeight.
         const height = frame
           ? Math.min(canvas.height, frame.height * document.documentElement.clientHeight * dpr)
           : canvas.height;
@@ -189,7 +172,6 @@ export function ArtStage() {
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
 
-      // Animate only while the crossfade runs or the trail is still knitting back.
       const tick = (now: number) => {
         s.frame = 0;
         if (s.t < 1) s.t = Math.min((now - s.start) / FADE, 1);
@@ -202,7 +184,6 @@ export function ArtStage() {
 
       show.current = (next: Page) => {
         s.wanted = next;
-        // If the image fails to load, keep whatever art (or plain background) is showing.
         texture(next).then(
           (image) => {
             if (!s.alive || s.wanted !== next || s.b?.page === next) return;
@@ -230,7 +211,6 @@ export function ArtStage() {
         const x = e.clientX - box.left;
         const y = e.clientY - box.top;
         const now = performance.now();
-        // Fill gaps on fast moves so the trail stays continuous.
         const last = s.trail.at(-1);
         if (last) {
           const steps = Math.min(
@@ -248,15 +228,11 @@ export function ArtStage() {
       };
       window.addEventListener("pointermove", onMove);
 
-      // Phones drop GPU contexts under memory pressure or in the background; without
-      // preventDefault the browser never gives this one back and the art stays blank.
       const onLost = (e: Event) => e.preventDefault();
       const onRestored = () => setGeneration((g) => g + 1);
       canvas.addEventListener("webglcontextlost", onLost);
       canvas.addEventListener("webglcontextrestored", onRestored);
 
-      // Once the page has settled, warm the cache so later page changes start without a
-      // network wait.
       const warm = () => {
         const run = () => s.alive && pages.forEach((p) => void texture(p));
         if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 4000 });
@@ -283,7 +259,6 @@ export function ArtStage() {
       };
     };
 
-    // The shader compiles off the main thread, so hydration isn't held up by it.
     let stop = () => {};
     let cancelled = false;
     void createProgram(gl, fragment).then((made) => {

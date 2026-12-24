@@ -10,7 +10,6 @@ const format = new Intl.DateTimeFormat("en-GB", {
   hourCycle: "h23",
 });
 
-/** One digit that rolls up when it changes. */
 function Digit({ value }: { value: string }) {
   return (
     <span className="relative inline-block overflow-hidden align-top">
@@ -30,7 +29,6 @@ function Digit({ value }: { value: string }) {
   );
 }
 
-/** Current time in Milan with rolling digits and a ticking colon. */
 export function MilanTime({ city }: { city: string }) {
   const [now, setNow] = useState<Date | null>(null);
 

@@ -1,12 +1,3 @@
-// Ardia browser smoke test for the portfolio.
-//
-// Run through `bun run test:e2e` (e2e/run.sh opens the tab and calls
-// `ardia browse script`). The script runs outside the page: every `page.*`
-// call is a browse command, so keep DOM work inside `page.evaluate`.
-//
-// It is language-agnostic on purpose: Ardia uses the real browser's
-// Accept-Language, so the site may render English or Italian.
-
 const p = globalThis.page;
 const say = globalThis.log ?? ((...args) => globalThis.console.log(...args));
 const sleep = globalThis.sleep;
@@ -44,7 +35,6 @@ async function waitForPath(path, timeout = 15_000) {
   }
 }
 
-// Home
 assert(pathOf(start.href) === "/", `the test tab should start on the home page, got ${start.href}`);
 ok("home page opened");
 
@@ -106,7 +96,6 @@ assert(
 );
 ok("home contact links and CV are present");
 
-// Navigation
 await p.click('nav[aria-label="Pages"] a[href="/work"]');
 await waitForPath("/work");
 ok("clicking work reaches /work");
@@ -129,8 +118,6 @@ ok("work page renders and its nav link is current");
 
 const rows = await p.evaluate(() =>
   [...document.querySelectorAll("main ul li")].map((item) => {
-    // The first span is the decorative rule above the row; the name is the
-    // first span with text in it.
     const name = Array.from(item.querySelectorAll("span")).find((span) =>
       (span.textContent || "").trim(),
     );

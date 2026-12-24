@@ -10,7 +10,6 @@ import { asLang, copy } from "@/lib/copy";
 
 export const metadata: Metadata = { title: "Me" };
 
-// Trakt ratings change rarely; the track is refreshed client-side.
 export const revalidate = 3600;
 
 export default async function Page({ params }: { params: Promise<{ lang: string }> }) {

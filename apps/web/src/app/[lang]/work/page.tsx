@@ -20,7 +20,6 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
     { name: "T3 Code & Raycast", ...t.rows.oss, ...projects.oss },
   ];
 
-  // Hovering a live preview loads the site in a frame: have its connection ready by then.
   for (const { preview } of rows) {
     if (preview && "live" in preview) preconnect(new URL(preview.live).origin);
   }

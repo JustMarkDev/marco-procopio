@@ -13,7 +13,6 @@ import { asLang, copy } from "@/lib/copy";
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
   subsets: ["latin"],
-  // Optical sizing tightens the large headlines, as in the design.
   axes: ["opsz"],
 });
 
@@ -35,16 +34,11 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_URL),
     title: { default: `Marco Procopio - ${t.role}`, template: "%s | Marco Procopio" },
     description: t.description,
-    // The share image lives at the app root (outside [lang]), so it's linked explicitly.
     openGraph: { type: "website", siteName: "Marco Procopio", images: "/opengraph-image" },
     twitter: { card: "summary_large_image", creator: "@Just_Mark_2", images: "/opengraph-image" },
   };
 }
 
-/**
- * Root layout. Dark only. The language comes from the browser via the rewrites in next.config.ts, so
- * every URL serves both; the header and the art stay mounted while pages change.
- */
 export default async function Layout({
   children,
   params,

@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 
 import { links } from "@/lib/content";
 
-/** The email address as a mailto link, with a button that copies it and morphs into a tick. */
 export function CopyEmail({ copy, copied: copiedLabel }: { copy: string; copied: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -29,8 +28,6 @@ export function CopyEmail({ copy, copied: copiedLabel }: { copy: string; copied:
       <motion.button
         type="button"
         layout
-        // Blocked or missing clipboard (insecure context, denied permission): do nothing
-        // rather than throw; the address is still a mailto link next to the button.
         onClick={() =>
           navigator.clipboard?.writeText(links.emailAddress).then(
             () => setCopied(true),

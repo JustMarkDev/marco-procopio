@@ -19,22 +19,18 @@ export type Row = {
   name: string;
   what: string;
   meta: string;
-  /** Omitted for private projects: the row is then not a link. */
   href?: string;
   preview?: { src: string; width: number; height: number } | { live: string };
 };
 
-/** Viewport the live preview renders at, scaled down to the 280px card. */
 const LIVE = { width: 1440, height: 900, scale: 280 / 1440 };
 
-/** Project rows. With a mouse, a preview of the hovered project trails the cursor. */
 export function WorkList({ rows }: { rows: Row[] }) {
   const [hovered, setHovered] = useState<number | null>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const sx = useSpring(x, { stiffness: 260, damping: 26, mass: 0.6 });
   const sy = useSpring(y, { stiffness: 260, damping: 26, mass: 0.6 });
-  // Tilt with horizontal speed, like a card being dragged.
   const rotate = useTransform(useVelocity(sx), [-1500, 1500], [-9, 9], { clamp: true });
   const preview = hovered === null ? undefined : rows[hovered]?.preview;
 

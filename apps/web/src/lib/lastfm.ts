@@ -11,7 +11,6 @@ export type Track = {
   image?: string;
   url: string;
   playing: boolean;
-  /** Unix ms of the last scrobble; absent while playing. */
   playedAt?: number;
 };
 
@@ -27,18 +26,14 @@ const LastfmTrack = Schema.Struct({
 
 const RecentTracks = Schema.Struct({
   recenttracks: Schema.Struct({
-    // Last.fm returns a bare object instead of an array when there is one track.
     track: Schema.Union([Schema.Array(LastfmTrack), LastfmTrack]),
   }),
 });
 
 const Image = Schema.Struct({ size: Schema.String, "#text": Schema.String });
 
-/** Image hashes Last.fm uses for its default star placeholder. */
 const PLACEHOLDERS = ["2a96cbd8b46e442fc41c2b86b821562f"];
 
-// Scrobbles from local files or YouTube often carry no album, so the track
-// above has no artwork. track.getInfo usually resolves the album anyway.
 const TrackInfo = Schema.Struct({
   track: Schema.Struct({
     album: Schema.optional(Schema.Struct({ title: Schema.String, image: Schema.Array(Image) })),
@@ -54,20 +49,17 @@ const large = (images: readonly (typeof Image.Type)[] | undefined) => {
     images?.find((i) => i.size === "extralarge")?.["#text"] ||
     images?.find((i) => i.size === "large")?.["#text"] ||
     undefined;
-  // Last.fm serves its default star placeholder as a real URL. Treat as missing.
   return url && !PLACEHOLDERS.some((hash) => url.includes(hash)) ? url : undefined;
 };
 
 type Artwork = { image?: string; album?: string };
 
-/** Artwork resolved via follow-up calls, keyed by scrobble. Capped. */
 const artworkCache = new Map<string, Artwork>();
 
 const artwork = (artist: string, name: string): Effect.Effect<Artwork> => {
   const key = `${artist} — ${name}`;
   const hit = artworkCache.get(key);
   if (hit) return Effect.succeed(hit);
-  // A timeout or outage must not be remembered as "this track has no artwork".
   let outage = false;
   const missing = (error: Parameters<typeof isTransient>[0]) =>
     Effect.sync((): Artwork => {
@@ -89,7 +81,6 @@ const artwork = (artist: string, name: string): Effect.Effect<Artwork> => {
       image: large(track.album?.image),
       album: track.album?.title,
     })),
-    // Unknown track: fall back to the artist photo instead of failing.
     Effect.catch(missing),
     Effect.flatMap((found) =>
       found.image
@@ -106,7 +97,6 @@ const artwork = (artist: string, name: string): Effect.Effect<Artwork> => {
   );
 };
 
-/** What's playing now, or the last scrobble. Null when Last.fm isn't configured or is down. */
 export const getNowPlaying = () =>
   !ENV.LASTFM_API_KEY || !profiles.lastfm
     ? Promise.resolve(null)
@@ -135,7 +125,6 @@ export const getNowPlaying = () =>
             image: extra.image,
           }));
         }),
-        // The calls above retry, so cap the whole lookup: the route answers within a function limit.
         Effect.timeout("8 seconds"),
         orElse("Last.fm", null),
         Effect.runPromise,

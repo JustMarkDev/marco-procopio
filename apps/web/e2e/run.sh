@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Ardia browser smoke test for the portfolio.
-#
-# Opens one background tab in Ardia, runs e2e/ardia/smoke.js in it, and closes
-# only that tab. Reuses a running dev server; otherwise starts one and stops it.
-#
-# Usage: bun run test:e2e
-#        E2E_BASE_URL=http://localhost:3001 bun run test:e2e
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,7 +6,6 @@ app_dir="$(cd "$script_dir/.." && pwd)"
 base_url="${E2E_BASE_URL:-http://localhost:3001}"
 session="e2e-$$-${RANDOM}-$(date +%s)"
 
-# The dev script listens on 3001; pull the port out of an override when given.
 port="${base_url#*://}"
 port="${port%%/*}"
 port="${port##*:}"
@@ -21,9 +13,6 @@ case "$port" in
   "" | *[!0-9]*) port=3001 ;;
 esac
 
-# Ardia lives on macOS for now; don't fail CI or Linux checkouts without it.
-# The Mac plugin links the CLI into ~/.local/bin, which is not always on a
-# non-interactive shell's PATH.
 if ! command -v ardia >/dev/null 2>&1 && [ -x "${HOME:-}/.local/bin/ardia" ]; then
   PATH="${HOME}/.local/bin:${PATH}"
 fi
@@ -47,12 +36,10 @@ cleanup() {
   status=$?
   trap - EXIT INT TERM
 
-  # `close` only closes tabs this session opened, so the user's tabs stay put.
   if [ "$opened" -eq 1 ]; then
     ardia browse --session "$session" close >/dev/null 2>&1 || true
   fi
 
-  # `bun run dev` is a wrapper: stop the process actually listening too.
   if [ -n "$server_listener_pid" ] && [ "$server_listener_pid" != "$server_pid" ]; then
     kill "$server_listener_pid" 2>/dev/null || true
   fi
@@ -82,8 +69,6 @@ until curl -fsS -o /dev/null "$base_url" 2>/dev/null; do
   attempt=$((attempt + 1))
 
   if [ -n "$server_pid" ] && ! kill -0 "$server_pid" 2>/dev/null; then
-    # A fresh Next.js can stop once to print a security recommendation; the
-    # same command starts normally when retried.
     if [ "$starts" -lt 1 ] && grep -q "Retry the same command" "$server_log" 2>/dev/null; then
       echo "The dev server asked to be retried; starting it again..."
       starts=$((starts + 1))
@@ -109,7 +94,6 @@ until curl -fsS -o /dev/null "$base_url" 2>/dev/null; do
   sleep 1
 done
 
-# Remember the real listener so cleanup stops it, not only Bun's wrapper.
 if [ -n "$server_pid" ] && command -v lsof >/dev/null 2>&1; then
   server_listener_pid="$(lsof -tiTCP:"$port" -sTCP:LISTEN 2>/dev/null | head -n 1 || true)"
 fi

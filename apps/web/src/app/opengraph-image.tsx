@@ -4,10 +4,8 @@ export const alt = "Marco Procopio";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Equalizer bar heights, echoing the now-playing mark on the site.
 const bars = [0.55, 1, 0.7, 0.85];
 
-/** Share card in the site's palette: name, role and the accent equalizer. */
 export default function Image() {
   return new ImageResponse(
     <div

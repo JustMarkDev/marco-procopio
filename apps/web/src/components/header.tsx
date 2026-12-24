@@ -9,7 +9,6 @@ import { pageFromPath, pages, type Copy } from "@/lib/copy";
 import { MilanTime } from "./milan-time";
 import { PageLink } from "./page-link";
 
-/** Breadcrumb-style page switcher on the left, Milan local time on the right. Stays put between pages. */
 export function Header({ t }: { t: Pick<Copy, "nav" | "city"> }) {
   const current = pageFromPath(usePathname());
 

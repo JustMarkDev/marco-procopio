@@ -1,8 +1,6 @@
 import { getImageProps } from "next/image";
 
-/** Fade window in 0-1 box coordinates, y from the top. Each pair runs from hidden to visible. */
 export type Mask = { x0?: number; x1?: number; y0?: number; y1?: number; top?: number };
-/** Where a cover crop centres in the image, 0-1 from the left and top, like `object-position`. */
 export type Focus = { x?: number; y?: number; zoom?: number };
 
 export const BG: [number, number, number] = [9 / 255, 9 / 255, 11 / 255];
@@ -12,7 +10,6 @@ attribute vec2 p;
 void main() { gl_Position = vec4(p, 0.0, 1.0); }
 `;
 
-/** Shared GLSL: ordered dither, colour grading and the fade ramp from the design file's shader. */
 export const common = `
 precision highp float;
 uniform vec2 u_res;
@@ -45,11 +42,6 @@ vec3 quantize(vec3 rgb, float threshold) {
 }
 `;
 
-/**
- * Compile and link a full-screen program, with the big triangle bound to attribute 0.
- * Resolves once linking is done: where the browser can compile in parallel it does, so
- * the page isn't blocked on the shader, otherwise the wait happens on first use.
- */
 export async function createProgram(gl: WebGLRenderingContext, fragment: string) {
   const compile = (type: number, source: string) => {
     const s = gl.createShader(type)!;
@@ -86,17 +78,11 @@ export async function createProgram(gl: WebGLRenderingContext, fragment: string)
 
 export type Loaded = { texture: WebGLTexture; width: number; height: number };
 
-/**
- * The optimizer's URL for an image, as a `srcset` when `sizes` says how wide it will be
- * shown (the browser then picks one from the screen's pixels), else as the 2x URL of `size`.
- * Same origin, so WebGL may read it, and remote posters get resized.
- */
 export function imageProps(src: string, size: { width: number; height: number }, sizes?: string) {
   const { props } = getImageProps({ src, alt: "", ...size, sizes });
   return { src: props.src, srcSet: props.srcSet, sizes: props.sizes };
 }
 
-/** Load an image into a texture on the bound unit. */
 export function loadTexture(
   gl: WebGLRenderingContext,
   src: string,
@@ -110,7 +96,6 @@ export function loadTexture(
     image.srcset = props.srcSet;
   }
   image.src = props.src;
-  // Decoding ahead of the upload keeps that work off the main thread.
   return image.decode().then(() => {
     const texture = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -124,12 +109,10 @@ export function loadTexture(
   });
 }
 
-/** Texture-space scale and centre for an `object-fit: cover` crop of `image` in `w` x `h`. */
 export function cover(image: Loaded, w: number, h: number, focus: Focus = {}) {
   const scale = Math.max(w / image.width, h / image.height) * (focus.zoom ?? 1);
   const cx = w / (image.width * scale);
   const cy = h / (image.height * scale);
-  // Clamp so the crop never runs off the image. Texture y runs bottom-up.
   const clamp = (v: number, c: number) => Math.min(Math.max(v, c / 2), 1 - c / 2);
   return {
     scale: [cx, cy] as const,

@@ -6,7 +6,6 @@ import { Equalizer, useTrack } from "./live-track";
 import { PageLink } from "./page-link";
 import { after } from "./reveal";
 
-/** Index footer: the live track and a way into the "me" page. */
 export function TrackLine({ initial, more }: { initial: Track | null; more: string }) {
   const track = useTrack(initial);
 

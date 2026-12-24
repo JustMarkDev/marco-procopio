@@ -11,16 +11,11 @@ import { ago, Equalizer, useTrack } from "./live-track";
 import { ENTER, Rise, Words } from "./reveal";
 
 const BARS = 56;
-// Fixed pseudo-random heights so server and client render the same bars.
 const heights = Array.from(
   { length: BARS },
   (_, i) => 0.25 + 0.75 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.43)),
 );
 
-/**
- * A waveform in place of a progress bar: Last.fm reports what's playing but not where
- * in the track, so the bars only say whether it's playing.
- */
 function Waveform({ playing }: { playing: boolean }) {
   return (
     <div aria-hidden className="flex h-7 max-w-[420px] items-center gap-[3px]">
@@ -51,7 +46,6 @@ function Waveform({ playing }: { playing: boolean }) {
   );
 }
 
-/** The live Last.fm track, set as the page headline. */
 export function OnRepeat({
   lang,
   title,
@@ -59,14 +53,12 @@ export function OnRepeat({
   initial,
 }: {
   lang: Lang;
-  /** The page headline, shown while there is no track to show. */
   title: string;
   t: Copy["me"];
   initial: Track | null;
 }) {
   const track = useTrack(initial);
   const playedAt = track?.playedAt;
-  // Relative time depends on the clock, so it's only shown after hydration, then kept current.
   const [when, setWhen] = useState<string | null>(null);
   useEffect(() => {
     if (!playedAt) return setWhen(null);

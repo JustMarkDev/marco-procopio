@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { common, cover, createProgram, loadTexture } from "./gl";
 import { after } from "./reveal";
 
-// Dithered poster; cells below `u_r` in Bayer order show the real image instead.
 const fragment = `${common}
 uniform sampler2D u_tex;
 uniform vec4 u_cover;
@@ -26,7 +25,6 @@ void main() {
 }
 `;
 
-/** A favourite film: dithered poster that dissolves into the real one on hover. */
 export function FilmPoster({
   title,
   meta,
@@ -48,8 +46,6 @@ export function FilmPoster({
   useEffect(() => {
     const box = ref.current;
     if (!box || !image) return;
-    // A fresh canvas per run, so its context can be released on cleanup: browsers cap live
-    // WebGL contexts and phones run out of memory long before collecting forgotten ones.
     const canvas = document.createElement("canvas");
     canvas.className = "block h-full w-full";
     box.append(canvas);

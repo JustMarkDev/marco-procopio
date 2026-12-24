@@ -3,8 +3,6 @@ import { ImageResponse } from "next/og";
 export const size = { width: 64, height: 64 };
 export const contentType = "image/png";
 
-// A 16x16 ordered dither of fire rising from below, like the site art. Bright red at
-// the base, ember red at the tips; each column reaches its own height so they flicker.
 const BAYER = [
   [0, 8, 2, 10],
   [12, 4, 14, 6],
@@ -21,10 +19,8 @@ const cells = Array.from({ length: 256 }, (_, i) => {
   return color && { x, y, color };
 }).filter((c) => c !== null);
 
-// Bricolage Grotesque ExtraBold "M" (opsz 12), flipped into SVG coordinates.
 const M = "M0 660V0H241L414 475H419L588 0H818V660H665L675 164H663L471 660H340L152 164H140L150 660Z";
 
-/** The fire tile with a white M, scaled to `px`. */
 export function mark(px: number, radius: number) {
   return new ImageResponse(
     <div
@@ -47,7 +43,6 @@ export function mark(px: number, radius: number) {
             position: "absolute",
             left: `${x * 6.25}%`,
             top: `${y * 6.25}%`,
-            // A hair over 1/16 so non-integer cell sizes don't leave seams.
             width: "6.4%",
             height: "6.4%",
             background: color,

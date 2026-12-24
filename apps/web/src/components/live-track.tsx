@@ -8,7 +8,6 @@ import type { Track } from "@/lib/lastfm";
 
 const POLL_MS = 30_000;
 
-/** The server-rendered track, kept fresh by polling while the tab is visible. Null when Last.fm is off or down. */
 export function useTrack(initial: Track | null): Track | null {
   const [track, setTrack] = useState(initial);
 
@@ -20,13 +19,10 @@ export function useTrack(initial: Track | null): Track | null {
           if (!res.ok) throw new Error(`Responded ${res.status}`);
           return res.json() as Promise<Track | null>;
         })
-        // A null body means Last.fm is down or off: drop the old track rather than
-        // keep showing it as live. Network and server errors keep what's on screen.
         .then(setTrack, () => {});
     const start = () => {
       clearInterval(timer);
       if (document.visibilityState !== "visible") return;
-      // The page is cached for an hour; catch up straight away, then keep polling.
       void load();
       timer = setInterval(load, POLL_MS);
     };
@@ -41,7 +37,6 @@ export function useTrack(initial: Track | null): Track | null {
   return track;
 }
 
-/** "3 hours ago" in the page language. */
 export function ago(lang: Lang, ms: number) {
   const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
   const minutes = Math.round((ms - Date.now()) / 60_000);
@@ -58,7 +53,6 @@ const BARS = [
   [0.9, 0.45, 0.75, 0.3, 0.9],
 ];
 
-/** Four accent bars that bounce while music is playing and rest when it isn't. */
 export function Equalizer({ playing, size = 18 }: { playing: boolean; size?: number }) {
   return (
     <span aria-hidden className="flex items-end gap-[2px]" style={{ height: size, width: size }}>

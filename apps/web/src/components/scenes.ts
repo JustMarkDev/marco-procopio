@@ -2,7 +2,6 @@ import type { Page } from "@/lib/copy";
 
 import type { Focus, Mask } from "./gl";
 
-/** Band the art is cropped into on phones, in viewport heights, at the top or bottom of the page. */
 export type Frame = { height: number; bottom?: boolean };
 
 export type Scene = {
@@ -10,18 +9,11 @@ export type Scene = {
   brightness: number;
   mask: Mask;
   focus?: Focus;
-  /** Masks and focus on phones are relative to this band, not the whole page. */
   mobileFrame: Frame;
   mobileMask: Mask;
   mobileFocus?: Focus;
 };
 
-/**
- * Background art per page. Masks match the pen.dev frames; mobile keeps the art clear of the text.
- * Sources (Wikimedia Commons): Duomo di Milano guglie, Terragio67, CC BY-SA 4.0 · Bust of
- * Emperor Commodus, J. Paul Getty Museum, public domain · A school of fish, bluesbby,
- * CC BY 2.0 · Teatro Regio di Parma, Maurizio Moro5153, CC BY-SA 4.0.
- */
 export const scenes: Record<Page, Scene> = {
   index: {
     src: "/art/duomo.webp",
@@ -34,7 +26,6 @@ export const scenes: Record<Page, Scene> = {
   work: {
     src: "/art/commodus.webp",
     brightness: -0.04,
-    // Zoomed and anchored left so the bust stays right of the project list on narrow desktops.
     mask: { x0: 0.62, x1: 0.78, top: 0.12 },
     focus: { x: 0, zoom: 1.25 },
     mobileFrame: { height: 0.42 },

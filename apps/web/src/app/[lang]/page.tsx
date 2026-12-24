@@ -6,7 +6,6 @@ import { getNowPlaying } from "@/lib/lastfm";
 import { cvs } from "@/lib/content";
 import { asLang, copy } from "@/lib/copy";
 
-// The track is refreshed client-side; this only bounds how stale the first paint is.
 export const revalidate = 3600;
 
 export default async function Page({ params }: { params: Promise<{ lang: string }> }) {

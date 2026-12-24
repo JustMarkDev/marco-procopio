@@ -2,7 +2,6 @@
 
 import { MotionConfig } from "motion/react";
 
-/** Honour the OS "reduce motion" setting: Motion keeps fades but drops movement. */
 export function MotionProvider({ children }: { children: React.ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }

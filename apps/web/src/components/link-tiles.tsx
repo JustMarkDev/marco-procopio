@@ -33,7 +33,6 @@ const enter = (i: number) => ({
   style: after(0.35 + i * 0.06),
 });
 
-/** Social links and the CV download, as a 2x2 grid of tiles. */
 export function LinkTiles({ cv, cvHref }: { cv: string; cvHref: string }) {
   return (
     <ul className="mt-3 grid gap-3 sm:grid-cols-2">

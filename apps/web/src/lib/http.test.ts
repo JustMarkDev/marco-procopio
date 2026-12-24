@@ -5,7 +5,6 @@ import { fetchJson } from "./http";
 
 const Body = Schema.Struct({ name: Schema.String });
 
-/** Answer each call in turn with `answers`: a status and JSON body, or an Error to throw. */
 const answer = (...answers: ([number, unknown] | Error)[]) => {
   const fetch = vi.fn(async () => {
     const next = answers.shift()!;
