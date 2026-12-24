@@ -10,6 +10,8 @@ updates:
     ignore:
       - dependency-name: tla
         versions: [">=1.0.0"]
+      - dependency-name: "@varlock/nextjs-integration"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "chore(deps)"
     groups:
