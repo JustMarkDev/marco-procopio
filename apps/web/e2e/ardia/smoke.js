@@ -68,12 +68,12 @@ const scenes = await p.evaluate(() =>
 const expected = [
   ["Marco Procopio", "mailto:procopiomarco@protonmail.com"],
   ["Mekko", "mailto:procopiomarco@protonmail.com?subject=Mekko"],
-  ["Cobalt", "https://github.com/JustMarkDev/cobalt"],
+  ["Cobalt", "https://cobaltforge.dev"],
   ["Music Companion", "https://music-companion-orcin.vercel.app"],
   ["Sergio Procopio", "https://sergioprocopio.it"],
   ["Database Contatti", "https://github.com/JustMarkDev/database-contatti"],
   ["Satisfactory Start Optimizer", "https://github.com/JustMarkDev/satisfactory-start-optimizer"],
-  [lang === "it" ? "Mi prendi?" : "Pick me", "https://www.linkedin.com/in/justmark"],
+  [lang === "it" ? "Parliamone" : "Let’s talk", "https://www.linkedin.com/in/justmark"],
 ];
 assert(
   scenes.map((scene) => scene.name).join() === expected.map(([name]) => name).join(),
@@ -116,6 +116,20 @@ const meHeading = await p.evaluate(() => (document.querySelector("h1")?.textCont
 assert(meHeading, "the /me page has no heading");
 ok("the last scene leads to /me");
 
+const shelf = await p.evaluate(() => ({
+  play: Boolean(document.querySelector(".controls .play")),
+  song: (document.querySelector("audio")?.src || "").startsWith("https://"),
+  films: [...document.querySelectorAll(".films li")].map((film) => film.textContent.trim()),
+}));
+if (shelf.play) {
+  assert(shelf.song, "the player has no song");
+  ok("the music player has a song");
+}
+if (shelf.films.length) {
+  assert(shelf.films[0] === "Interstellar", `unexpected first film: ${shelf.films[0]}`);
+  ok("the favourite films are in order");
+}
+
 await p.click('main a[href="/"]');
 await waitForPath("/");
 ok("/me leads back to the projects");
@@ -125,5 +139,54 @@ for (const old of ["/work", "/about"]) {
   await waitForPath("/");
 }
 ok("the old pages lead to the home page");
+
+for (const [width, height] of [
+  [320, 568],
+  [360, 640],
+  [412, 780],
+]) {
+  await p.setViewportSize({ width, height });
+  await p.goto(`${origin}/`);
+  await sleep(900);
+  for (const zoom of [1, 1.15, 1.3]) {
+    const broken = await p.evaluate(async (zoom) => {
+      if (zoom > 1) {
+        const texts = document.querySelectorAll(".line, .body, .actions a, .title-word");
+        const sizes = [...texts].map((text) => {
+          const fit = text.closest(".title")?.style.getPropertyValue("--fit") || 1;
+          return Number.parseFloat(getComputedStyle(text).fontSize) / Number(fit);
+        });
+        const before = Number(document.body.dataset.zoom ?? 1);
+        document.body.dataset.zoom = zoom;
+        texts.forEach((text, i) => {
+          text.style.fontSize = `calc(${(sizes[i] * zoom) / before}px * var(--fit, 1))`;
+        });
+        await new Promise((done) => setTimeout(done, 250));
+      }
+      const live = "live" in document.querySelector("main").dataset;
+      return [...document.querySelectorAll("[data-layer]")].flatMap((layer) => {
+        const range = document.createRange();
+        const title = layer.querySelector("[data-title]");
+        range.selectNodeContents(title);
+        const letters = range.getBoundingClientRect();
+        const words = layer.querySelector(".words").getBoundingClientRect();
+        const toy = layer.querySelector("[data-toy]")?.getBoundingClientRect();
+        const right = Math.max(
+          ...[...layer.querySelectorAll(".words *")].map((e) => e.getBoundingClientRect().right),
+        );
+        const name = title.textContent;
+        return [
+          (live || zoom === 1) && letters.right > innerWidth && `${name}: title cut`,
+          right > innerWidth && `${name}: text cut on the right`,
+          words.bottom > innerHeight && `${name}: text cut at the bottom`,
+          toy && toy.top < title.getBoundingClientRect().bottom - 1 && `${name}: toy over title`,
+          toy && toy.bottom > words.top + 1 && `${name}: toy over text`,
+        ].filter(Boolean);
+      });
+    }, zoom);
+    assert(!broken.length, `${width}x${height}, text x${zoom}: ${broken.join(", ")}`);
+  }
+}
+ok("nothing is cut or overlaps on phones, even with larger text");
 
 say(`# ${checks} assertions passed`);

@@ -28,7 +28,10 @@ export const copy = {
       brace: {
         line: "Agent-native git hosting",
         toy: "Brace, a clay ember that wakes up and glows. Tap it.",
-        actions: [{ text: "See the code", href: github("cobalt") }],
+        actions: [
+          { text: "Open the site", href: "https://cobaltforge.dev" },
+          { text: "See the code", href: github("cobalt") },
+        ],
       },
       note: {
         line: "Word-by-word lyrics over any player",
@@ -58,7 +61,7 @@ export const copy = {
       },
     },
     end: {
-      line: "Give me something real to build",
+      line: "I’m looking for a team to build AI products with",
       body: "Milan or remote. English C2. Ready now.",
       more: "What I listen to and watch",
     },
@@ -67,7 +70,11 @@ export const copy = {
       playing: "On repeat right now",
       lastPlayed: "Last played",
       films: "Favourite films",
-      rated: "rated",
+      listening: "One of my most played",
+      play: "Play the preview",
+      pause: "Pause",
+      previous: "Previous song",
+      next: "Next song",
       back: "Back to the projects",
     },
   },
@@ -91,7 +98,10 @@ export const copy = {
       brace: {
         line: "Git hosting agent-native",
         toy: "Brace, una brace di plastilina che si sveglia e si accende. Toccala.",
-        actions: [{ text: "Guarda il codice", href: github("cobalt") }],
+        actions: [
+          { text: "Apri il sito", href: "https://cobaltforge.dev" },
+          { text: "Guarda il codice", href: github("cobalt") },
+        ],
       },
       note: {
         line: "Testi parola per parola, sopra ogni player",
@@ -121,7 +131,7 @@ export const copy = {
       },
     },
     end: {
-      line: "Dammi qualcosa di vero da costruire",
+      line: "Cerco un team con cui creare prodotti AI",
       body: "Milano o da remoto. Inglese C2. Pronto da subito.",
       more: "Cosa ascolto e cosa guardo",
     },
@@ -130,7 +140,11 @@ export const copy = {
       playing: "In loop adesso",
       lastPlayed: "Ultimo ascolto",
       films: "Film preferiti",
-      rated: "voto",
+      listening: "Tra i brani che ascolto di più",
+      play: "Ascolta l’anteprima",
+      pause: "Pausa",
+      previous: "Brano precedente",
+      next: "Brano successivo",
       back: "Torna ai progetti",
     },
   },

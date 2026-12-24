@@ -16,6 +16,8 @@ export const cvs: Record<Lang, string> = {
   it: "/Marco_Procopio_CV_IT.pdf",
 };
 
+export const topTracks = [1477887285, 1877803360, 1202339934, 1226034393, 927789138];
+
 export const profiles = {
   lastfm: "JustMark03",
   trakt: "just-mark",

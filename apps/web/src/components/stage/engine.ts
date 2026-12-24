@@ -15,7 +15,7 @@ import {
 import { ACT_GRID, loadSheets, PILE_GRID, restGrid, type Sheets } from "./assets";
 import { clipAbove, clipBelow, seedOf, type Edge } from "./edge";
 import { createProgram, createTarget, drawTo, dropTarget, type GL } from "./gl";
-import { createPress, type Letters } from "./letters";
+import { createPress, fitTitle, type Letters } from "./letters";
 import { bodyAt, createPile, isStill, stepPile, type Grip, type Pile } from "./pile";
 import {
   BLOBS,
@@ -45,6 +45,7 @@ type Room = {
   stock: ReturnType<typeof loadSheets> | null;
   grow: number;
   here: boolean;
+  hopped: boolean;
   shown: number;
   clip: string;
 };
@@ -113,6 +114,7 @@ export async function startStage(root: HTMLElement, canvas: HTMLCanvasElement) {
       stock: null,
       grow: -1,
       here: false,
+      hopped: false,
       shown: 0,
       clip: "",
     };
@@ -153,9 +155,14 @@ export async function startStage(root: HTMLElement, canvas: HTMLCanvasElement) {
       room.top = room.section.offsetTop;
       room.letters?.drop();
       room.letters = null;
+      fitTitle(room.title);
       if (!room.toy) continue;
       const box = room.toy.getBoundingClientRect();
-      room.spot = { x: box.left + box.width / 2, y: box.top + box.height / 2, side: box.width };
+      room.spot = {
+        x: box.left + box.width / 2,
+        y: box.top + box.height / 2,
+        side: Math.min(box.width, box.height * 1.1),
+      };
     }
     if (pile) pile = heap(true);
   };
@@ -177,6 +184,8 @@ export async function startStage(root: HTMLElement, canvas: HTMLCanvasElement) {
   let slow = 0;
   let frames = 0;
   let current = 0;
+  let painted = "";
+  let refit = false;
 
   const wake = () => {
     if (running || signal.aborted) return;
@@ -217,12 +226,12 @@ export async function startStage(root: HTMLElement, canvas: HTMLCanvasElement) {
       room.body.bounce = -1.6;
       return;
     }
-    room.body.lift = -1.15;
+    if (!small) room.body.lift = -1.15;
     room.body.fall = 0;
   };
 
   const leave = (room: Room) => {
-    room.here = false;
+    room.here = room.hopped = false;
     room.grow = -1;
     room.body = createBody();
     if (room === end) pile = grip = null;
@@ -387,6 +396,10 @@ export async function startStage(root: HTMLElement, canvas: HTMLCanvasElement) {
     const dt = clamp(raw, 0.001, 0.034);
     before = now;
     let busy = false;
+    if (refit) {
+      refit = false;
+      fitCanvas();
+    }
 
     const at = scrollY;
     const base = Math.max(
@@ -402,10 +415,11 @@ export async function startStage(root: HTMLElement, canvas: HTMLCanvasElement) {
       current = shown;
       supply(current);
     }
-    const front = rooms[t > 0.93 ? base + 1 : base]!;
-    if (live && theme?.getAttribute("content") !== front.look.back) {
-      theme?.setAttribute("content", front.look.back);
-      document.documentElement.style.background = front.look.back;
+    const front = rooms[shown]!.look.back;
+    if (live && painted !== front) {
+      painted = front;
+      theme?.setAttribute("content", front);
+      document.documentElement.style.background = front;
     }
 
     const ease = calm ? 1 : 1 - Math.exp(-dt / 0.09);
@@ -453,7 +467,7 @@ export async function startStage(root: HTMLElement, canvas: HTMLCanvasElement) {
       }
       if (i < base) return;
       if (!room.here && ready(room) && (edge.t > 0.45 || calm)) enter(room);
-      if (room.letters && edge.t > 0.62 && live) {
+      if (room.letters && edge.t > 0.88 && live) {
         if (room.grow < 0) room.grow = 0;
         if (room.grow < 4) {
           room.grow += dt;
@@ -462,6 +476,10 @@ export async function startStage(root: HTMLElement, canvas: HTMLCanvasElement) {
       }
       room.layer.toggleAttribute("data-on", edge.t > 0.55);
       if (room === end || !room.here) return;
+      if (small && !calm && !room.hopped && edge.t > 0.9) {
+        room.hopped = true;
+        if (room.body.goal === 0) room.body.fall = -0.9;
+      }
       if (!calm) room.body.bounce += clamp(rush, -0.08, 0.08) * 6;
       const look =
         room.key === "gecko" ? clamp(gaze.x, -0.7, 0.7) : clamp(gaze.x * 0.72, -0.6, 0.6);
@@ -497,7 +515,7 @@ export async function startStage(root: HTMLElement, canvas: HTMLCanvasElement) {
     if (frames >= 90) {
       if (slow > 50 && scale > 1.1) {
         quality *= 0.8;
-        fitCanvas();
+        refit = true;
         busy = true;
       }
       frames = slow = 0;
@@ -507,11 +525,12 @@ export async function startStage(root: HTMLElement, canvas: HTMLCanvasElement) {
     if (busy) requestAnimationFrame(tick);
   }
 
-  const smooth = (room: Room) =>
-    scrollTo({
-      top: room === first ? 0 : room.top + (room === end ? 0 : room.section.offsetHeight * 0.14),
-      behavior: calm ? "instant" : "smooth",
-    });
+  const smooth = (room: Room) => {
+    const tall = room.section.offsetHeight;
+    const rest =
+      room === first || room === end ? 0 : Math.min(tall * 0.14, Math.max(0, tall - view));
+    scrollTo({ top: room.top + rest, behavior: calm ? "instant" : "smooth" });
+  };
 
   const stroke = (x: number, y: number, last: { x: number; y: number } | null, firm: boolean) => {
     if (!last || calm) return;
@@ -550,14 +569,17 @@ export async function startStage(root: HTMLElement, canvas: HTMLCanvasElement) {
     { signal },
   );
   document.documentElement.addEventListener("pointerleave", () => (last = null), { signal });
-  let finger: { x: number; y: number } | null = null;
+  let finger: { x: number; y: number; across: boolean } | null = null;
   const onTouch = (event: TouchEvent) => {
     const one = event.touches[0];
     if (!one) return void (finger = null);
     const spot = { x: one.clientX, y: one.clientY };
-    if (!held && !grip) stroke(spot.x, spot.y, finger ?? spot, true);
+    const start = finger ?? { ...spot, across: false };
+    const across =
+      start.across || Math.abs(spot.x - start.x) > Math.max(6, Math.abs(spot.y - start.y));
+    if (across && !held && !grip) stroke(spot.x, spot.y, start, true);
     point(spot.x, spot.y);
-    finger = spot;
+    finger = across ? { ...spot, across } : start;
     wake();
   };
   for (const type of ["touchstart", "touchmove", "touchend", "touchcancel"] as const)
@@ -700,6 +722,7 @@ export async function startStage(root: HTMLElement, canvas: HTMLCanvasElement) {
   });
   measure();
   observer.observe(canvas);
+  for (const { toy: button } of rooms) if (button) observer.observe(button);
   const blinks = setInterval(() => current === 0 && !calm && wake(), 700);
   supply(0);
   wake();

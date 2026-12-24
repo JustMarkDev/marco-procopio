@@ -94,20 +94,17 @@ export const endLook: Look = { back: "#ffe9d2", ink: "#2a1208", type: "#ff5405" 
 export const endTitle: Record<"en" | "it", Line[]> = {
   en: [
     {
-      em: 3.35,
+      em: 4.32,
       words: [
-        ["Pick", 1.9],
-        ["me", 1.29],
+        ["Let’s", 2.34],
+        ["talk", 1.83],
       ],
     },
   ],
   it: [
     {
-      em: 4.52,
-      words: [
-        ["Mi", 1.04],
-        ["prendi?", 3.33],
-      ],
+      em: 4.91,
+      words: [["Parliamone", 4.91]],
     },
   ],
 };

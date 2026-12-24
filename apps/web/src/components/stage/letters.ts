@@ -10,6 +10,14 @@ export type Letters = {
 
 type Glyph = { text: string; x: number; y: number };
 
+export function fitTitle(title: HTMLElement) {
+  title.style.removeProperty("--fit");
+  const range = document.createRange();
+  range.selectNodeContents(title);
+  const fit = title.clientWidth / range.getBoundingClientRect().width;
+  if (fit < 0.999) title.style.setProperty("--fit", String(fit));
+}
+
 function readGlyphs(title: HTMLElement) {
   const glyphs: (Glyph & { size: number; font: string })[] = [];
   const range = document.createRange();
@@ -17,8 +25,16 @@ function readGlyphs(title: HTMLElement) {
   for (const word of title.querySelectorAll<HTMLElement>("[data-word]")) {
     const node = word.firstChild!;
     const style = getComputedStyle(word);
-    const size = Number.parseFloat(style.fontSize);
-    const font = `${style.fontWeight} ${size}px ${style.fontFamily}`;
+    const fontAt = (size: number) => `${style.fontWeight} ${size}px ${style.fontFamily}`;
+    const told = Number.parseFloat(style.fontSize);
+    const spacing = Number.parseFloat(style.letterSpacing) || 0;
+    probe.font = fontAt(told);
+    range.selectNodeContents(word);
+    const real = range.getBoundingClientRect().width;
+    const ratio =
+      real / (probe.measureText(word.textContent).width + spacing * word.textContent.length);
+    const size = Math.abs(ratio - 1) > 0.03 ? told * ratio : told;
+    const font = fontAt(size);
     probe.font = font;
     const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = probe.measureText("M");
     const box = word.getBoundingClientRect();

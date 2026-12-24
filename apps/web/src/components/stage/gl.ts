@@ -25,7 +25,10 @@ export async function createProgram(gl: GL, fragment: string, vertex = FULL): Pr
   const program = gl.createProgram();
   const shaders = [
     compile(gl.VERTEX_SHADER, vertex),
-    compile(gl.FRAGMENT_SHADER, `#version 300 es\nprecision highp float;\n${fragment}`),
+    compile(
+      gl.FRAGMENT_SHADER,
+      `#version 300 es\nprecision highp float;\nprecision highp sampler2D;\n${fragment}`,
+    ),
   ];
   for (const shader of shaders) gl.attachShader(program, shader);
   gl.linkProgram(program);

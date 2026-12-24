@@ -8,9 +8,14 @@ const withVarlock = varlockNextConfigPlugin();
 const nextConfig: NextConfig = {
   typedRoutes: true,
   poweredByHeader: false,
+  devIndicators: false,
+  allowedDevOrigins: ["192.168.*.*"],
   reactCompiler: true,
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "**.trakt.tv" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "**.trakt.tv" },
+      { protocol: "https", hostname: "**.mzstatic.com" },
+    ],
     minimumCacheTTL: 60 * 60 * 24 * 31,
   },
   experimental: { inlineCss: true },

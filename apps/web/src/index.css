@@ -56,7 +56,7 @@
 }
 
 .scene.end {
-  height: 100svh;
+  height: 100lvh;
 }
 
 .end .layer {
@@ -108,7 +108,7 @@
 
 .title-line {
   display: block;
-  font-size: min(calc(var(--cap) / var(--lines)), calc(93vw / var(--em)));
+  font-size: calc(min(var(--cap) / var(--lines), 93vw / var(--em)) * var(--fit, 1));
 }
 
 .toy {
@@ -130,6 +130,10 @@
 .toy:focus-visible {
   outline-offset: -10px;
   border-radius: 40px;
+}
+
+.toy img {
+  object-fit: contain;
 }
 
 .stage[data-live] .toy img {
@@ -240,7 +244,7 @@
 }
 
 .end .title-line {
-  font-size: min(var(--cap), calc(46vw / var(--em)));
+  font-size: calc(min(var(--cap), 46vw / var(--em)) * var(--fit, 1));
 }
 
 .end .words {
@@ -259,10 +263,116 @@
   justify-content: flex-start;
 }
 
+html:has(.me) {
+  background: #ffc91f;
+}
+
 .me {
   min-height: 100svh;
   background: #ffc91f;
   color: #33101f;
+  overflow-wrap: anywhere;
+}
+
+.player {
+  display: grid;
+  grid-template-columns: min(30vw, 46svh) 1fr;
+  align-items: center;
+  gap: 5vw;
+}
+
+.record {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.record > img:first-child {
+  border-radius: 14%;
+}
+
+.record .note {
+  position: absolute;
+  right: -14%;
+  bottom: -10%;
+  width: 46%;
+  height: auto;
+}
+
+[data-playing] .note {
+  animation: bop 0.5s infinite alternate cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+@keyframes bop {
+  from {
+    rotate: -7deg;
+    scale: 1.04 0.94;
+  }
+  to {
+    rotate: 7deg;
+    scale: 0.97 1.06;
+  }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #33101f;
+  box-shadow:
+    inset 0 2px 1px rgb(255 255 255 / 0.28),
+    inset 0 -4px 5px rgb(0 0 0 / 0.28),
+    0 3px 5px rgb(0 0 0 / 0.16);
+  color: #ffc91f;
+  transition: scale 0.35s cubic-bezier(0.3, 2.4, 0.5, 1);
+}
+
+.controls .play {
+  width: 76px;
+  height: 76px;
+}
+
+.controls button:hover {
+  scale: 1.07;
+}
+
+.controls button:active {
+  scale: 1.08 0.86;
+}
+
+.controls svg {
+  width: 46%;
+  fill: currentColor;
+}
+
+.controls a {
+  margin-left: 8px;
+}
+
+.heard {
+  overflow: hidden;
+  width: min(100%, 340px);
+  height: 10px;
+  margin-top: 22px;
+  border-radius: 5px;
+  background: rgb(51 16 31 / 0.16);
+}
+
+.heard span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #e5195f;
+  transform-origin: left;
 }
 
 .films a {
@@ -275,25 +385,45 @@
 
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
   body {
-    font-size: 18px;
+    font-size: clamp(16px, 4.4vw, 18px);
+  }
+  .layer {
+    --rim: clamp(20px, 4.4vh, 48px);
+    display: flex;
+    flex-direction: column;
+    padding-block: 16px var(--rim);
+  }
+  .stage[data-live] .layer {
+    padding-bottom: calc(100lvh - 100svh + var(--rim));
   }
   .title {
     --cap: 17svh;
-    inset: 16px 4vw auto;
+    position: static;
+    margin-inline: 4vw;
   }
   .title-line {
     display: contents;
   }
   .title-word {
     display: block;
-    font-size: min(var(--cap), calc(90vw / var(--em)));
+    font-size: calc(min(var(--cap), 90vw / var(--em)) * var(--fit, 1));
   }
   .toy {
-    top: calc(74svh - min(94vw, 44svh));
-    width: min(94vw, 44svh);
+    position: relative;
+    left: auto;
+    top: auto;
+    flex: 1 1 0;
+    align-self: center;
+    width: min(94vw, 46svh);
+    min-height: 0;
+    max-height: 46svh;
+    margin-block: auto;
+    aspect-ratio: auto;
+    translate: none;
   }
   .words {
-    inset-inline: 5vw;
+    position: static;
+    margin-inline: 5vw;
     flex-direction: column;
     align-items: flex-start;
     gap: 14px;
@@ -306,27 +436,52 @@
     width: auto;
   }
   .line {
-    font-size: clamp(30px, 4.6vw, 46px);
+    font-size: clamp(26px, 7.3vw, 46px);
   }
   .end .title {
     text-align: center;
   }
   .end .title-line {
     display: block;
-    font-size: min(15svh, calc(88vw / var(--em)));
+    font-size: calc(min(15svh, 88vw / var(--em)) * var(--fit, 1));
   }
   .end .title-word {
     display: inline;
     font-size: inherit;
   }
   .end .words {
-    inset: 19svh 5vw auto;
     width: auto;
+    margin-top: 3svh;
     gap: 14px;
   }
 }
 
+@media (max-width: 760px), (max-aspect-ratio: 4/5), (pointer: coarse) {
+  html:has(.stage) {
+    scroll-snap-type: y mandatory;
+  }
+  .scene,
+  .scene:first-of-type {
+    height: 100lvh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .player {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .record {
+    width: min(70vw, 420px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .note {
+    animation: none !important;
+  }
   *,
   .stage[data-live] [data-on] * {
     transition: none !important;
