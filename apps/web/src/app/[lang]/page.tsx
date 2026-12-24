@@ -1,36 +1,73 @@
-import { preloadArt } from "@/components/art-image";
-import { QuickLinks } from "@/components/quick-links";
-import { Rise, Words } from "@/components/reveal";
-import { TrackLine } from "@/components/track-line";
-import { getNowPlaying } from "@/lib/lastfm";
-import { cvs } from "@/lib/content";
-import { asLang, copy } from "@/lib/copy";
+import Image from "next/image";
+import Link from "next/link";
+import type { CSSProperties } from "react";
 
-export const revalidate = 3600;
+import { Stage } from "@/components/stage/stage";
+import { Title } from "@/components/title";
+import { cvs, links } from "@/lib/content";
+import { asLang, copy } from "@/lib/copy";
+import { endLook, endTitle, scenes, type Look } from "@/lib/scenes";
+
+const paint = ({ back, ink, type }: Look, size = 0) =>
+  ({ "--back": back, "--ink": ink, "--type": type, "--size": size }) as CSSProperties;
 
 export default async function Page({ params }: { params: Promise<{ lang: string }> }) {
-  preloadArt("index");
   const lang = asLang((await params).lang);
   const t = copy[lang];
-  const track = await getNowPlaying();
+  const contact = [
+    { text: t.write, href: links.email },
+    { text: t.cv, href: cvs[lang] },
+  ];
 
   return (
-    <div className="flex flex-1 flex-col">
-      <main className="flex flex-1 flex-col justify-end pt-16 md:justify-center md:pt-0">
-        <h1 className="font-display text-[clamp(4.5rem,12vw,10.75rem)] leading-[0.82] font-semibold tracking-[-0.047em]">
-          <span className="block">
-            <Words text="Marco" />
-          </span>
-          <span className="block">
-            <Words text="Procopio" delay={0.1} />
-          </span>
-        </h1>
-        <Rise delay={0.3}>
-          <p className="mt-8 max-w-[520px] text-xl leading-[1.4] md:text-2xl">{t.index.line}</p>
-        </Rise>
-        <QuickLinks cv={t.about.cv} cvHref={cvs[lang]} />
-      </main>
-      <TrackLine initial={track} more={t.index.more} />
-    </div>
+    <main className="stage">
+      <Stage />
+      {scenes.map(({ key, look, size, title }, i) => {
+        const { line, toy, actions } = t.scenes[key];
+        return (
+          <section key={key} className="scene" data-scene={key} style={paint(look, size)}>
+            <div className="layer" data-layer>
+              <Title as={i ? "h2" : "h1"} lines={title} />
+              <button type="button" className="toy" data-toy aria-label={toy}>
+                <Image src={`/clay/${key}.webp`} alt="" fill sizes="78vh" preload={i === 0} />
+              </button>
+              <div className="words">
+                <p className="line">{line}</p>
+                <div className="actions">
+                  {(i ? actions : contact).map(({ text, href }) => (
+                    <a key={href} href={href}>
+                      {text}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })}
+      <section className="scene end" data-scene="end" style={paint(endLook)}>
+        <div className="layer" data-layer>
+          <Title as="h2" lines={endTitle[lang]} />
+          <div className="words" data-words>
+            <div>
+              <p className="line">{t.end.line}</p>
+              <p className="body">{t.end.body}</p>
+            </div>
+            <div className="actions">
+              {contact.map(({ text, href }) => (
+                <a key={href} href={href}>
+                  {text}
+                </a>
+              ))}
+              <a href={links.github}>GitHub</a>
+              <a href={links.linkedin}>LinkedIn</a>
+              <Link href="/me" className="quiet">
+                {t.end.more}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

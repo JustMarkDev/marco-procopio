@@ -1,103 +1,139 @@
-import type { Route } from "next";
 import { notFound } from "next/navigation";
 
-import { langs, type Lang } from "@/lib/content";
+import { langs, links, type Lang } from "@/lib/content";
+import type { SceneKey } from "@/lib/scenes";
 
 export const asLang = (value: string): Lang =>
   langs.includes(value as Lang) ? (value as Lang) : notFound();
 
-export const pages = ["index", "work", "me", "about"] as const;
-export type Page = (typeof pages)[number];
+type Action = { text: string; href: string };
+type SceneCopy = { line: string; toy: string; actions: Action[] };
 
-export const pagePath = (page: Page) => (page === "index" ? "/" : `/${page}`) as Route;
-
-export const pageFromPath = (path: string): Page => {
-  const last = path.replace(/\/$/, "").split("/").pop();
-  return pages.find((p) => p === last) ?? "index";
-};
+const github = (repo: string) => `${links.github}/${repo}`;
 
 export const copy = {
   en: {
-    role: "Fullstack and product engineer",
+    title: "Marco Procopio, Applied AI Developer",
     description:
-      "Fullstack and product engineer in Milan. React and TypeScript on the web, Rust and SQLite on the desktop.",
-    nav: { index: "index", work: "work", me: "me", about: "about" },
-    city: "milan",
-    index: {
-      line: "Junior fullstack developer in Milan. I build desktop apps, websites and tools, with AI agents as my everyday workflow.",
-      more: "more of what I'm into",
-    },
-    work: {
-      title: "Work",
-      lede: "Things I've built and shipped. Rust when it has to be fast, TypeScript when it has to be seen.",
-      rows: {
-        db: { what: "335k AI-enriched contacts, 6.6 ms search", meta: "private" },
-        music: { what: "word-by-word synced lyrics overlay", meta: "live" },
-        sergio: { what: "theatre actor's site, 100/100 PageSpeed", meta: "live" },
-        satisfactory: { what: "best start on a 9k-node map in 16 ms", meta: "github" },
-        oss: { what: "merged PRs to tools I use daily", meta: "oss" },
+      "Applied AI Developer in Milan. Apps, websites and tools built with coding agents and checked by tests.",
+    write: "Write to me",
+    cv: "Download the CV",
+    scenes: {
+      gecko: { line: "Applied AI Developer", toy: "A clay gecko in a cap. Tap it.", actions: [] },
+      car: {
+        line: "Car diagnostics in plain language",
+        toy: "A clay gecko in a toy car. Tap it.",
+        actions: [{ text: "Ask me for a demo", href: `${links.email}?subject=Mekko` }],
+      },
+      brace: {
+        line: "Agent-native git hosting",
+        toy: "Brace, a clay ember that wakes up and glows. Tap it.",
+        actions: [{ text: "See the code", href: github("cobalt") }],
+      },
+      note: {
+        line: "Word-by-word lyrics over any player",
+        toy: "A clay music note with words lighting up. Tap it.",
+        actions: [
+          { text: "Open the site", href: "https://music-companion-orcin.vercel.app" },
+          { text: "See the code", href: github("music-companion") },
+        ],
+      },
+      mask: {
+        line: "The website of an actor, clown and performer",
+        toy: "A clay theatre mask that laughs and cries. Tap it.",
+        actions: [
+          { text: "Open the site", href: "https://sergioprocopio.it" },
+          { text: "See the code", href: github("sergio-procopio") },
+        ],
+      },
+      drawer: {
+        line: "Finds, sorts and emails contacts with AI",
+        toy: "A clay filing cabinet that opens. Tap it.",
+        actions: [{ text: "See the code", href: github("database-contatti") }],
+      },
+      island: {
+        line: "Finds the best place to start on the map",
+        toy: "A clay island with a map pin. Tap it.",
+        actions: [{ text: "See the code", href: github("satisfactory-start-optimizer") }],
       },
     },
-    me: {
-      playing: "on repeat right now",
-      lastPlayed: "last played",
-      synced: "lyrics synced by music companion, my own overlay",
-      films: "Favorite Films",
-      rated: "rated",
+    end: {
+      line: "Give me something real to build",
+      body: "Milan or remote. English C2. Ready now.",
+      more: "What I listen to and watch",
     },
-    about: {
-      title: "say ciao.",
-      bio: "I'm Marco, a junior fullstack developer in Milan with Computer Science studies at Milano-Bicocca. AI agents are my default workflow, and I take testing seriously: 400+ tests in my biggest project.",
-      bio2: "Since 2021 I've also run sound and lights at Teatro Procopio, about 50 shows a year. Looking for a junior product or fullstack role, in Milan or remote across the EU.",
-      email: "email",
-      elsewhere: "elsewhere",
-      copy: "copy",
-      copied: "copied",
-      cv: "Download CV",
+    me: {
+      title: "Me",
+      playing: "On repeat right now",
+      lastPlayed: "Last played",
+      films: "Favourite films",
+      rated: "rated",
+      back: "Back to the projects",
     },
   },
   it: {
-    role: "Fullstack e product engineer",
+    title: "Marco Procopio, sviluppatore AI applicata",
     description:
-      "Fullstack e product engineer a Milano. React e TypeScript sul web, Rust e SQLite sul desktop.",
-    nav: { index: "indice", work: "lavori", me: "io", about: "contatti" },
-    city: "milano",
-    index: {
-      line: "Junior developer fullstack a Milano. Costruisco app desktop, siti web e strumenti, con gli agenti AI come flusso di lavoro quotidiano.",
-      more: "altro di quello che mi piace",
-    },
-    work: {
-      title: "Lavori",
-      lede: "Cose che ho costruito e pubblicato. Rust quando deve essere veloce, TypeScript quando deve farsi vedere.",
-      rows: {
-        db: { what: "335k contatti arricchiti con l'AI, ricerca in 6,6 ms", meta: "privato" },
-        music: { what: "testi sincronizzati parola per parola", meta: "online" },
-        sergio: { what: "sito di un attore teatrale, 100/100 PageSpeed", meta: "online" },
-        satisfactory: {
-          what: "la partenza migliore su una mappa da 9k nodi in 16 ms",
-          meta: "github",
-        },
-        oss: { what: "PR accettate negli strumenti che uso ogni giorno", meta: "oss" },
+      "Sviluppatore AI applicata a Milano. App, siti e strumenti costruiti con agenti di programmazione e controllati dai test.",
+    write: "Scrivimi",
+    cv: "Scarica il CV",
+    scenes: {
+      gecko: {
+        line: "Sviluppatore AI applicata",
+        toy: "Un geco di plastilina col cappellino. Toccalo.",
+        actions: [],
+      },
+      car: {
+        line: "Diagnosi auto in parole semplici",
+        toy: "Un geco di plastilina su una macchinina. Toccalo.",
+        actions: [{ text: "Chiedimi una demo", href: `${links.email}?subject=Mekko` }],
+      },
+      brace: {
+        line: "Git hosting agent-native",
+        toy: "Brace, una brace di plastilina che si sveglia e si accende. Toccala.",
+        actions: [{ text: "Guarda il codice", href: github("cobalt") }],
+      },
+      note: {
+        line: "Testi parola per parola, sopra ogni player",
+        toy: "Una nota di plastilina con le parole che si accendono. Toccala.",
+        actions: [
+          { text: "Apri il sito", href: "https://music-companion-orcin.vercel.app" },
+          { text: "Guarda il codice", href: github("music-companion") },
+        ],
+      },
+      mask: {
+        line: "Il sito di un attore, clown e performer",
+        toy: "Una maschera di plastilina che ride e piange. Toccala.",
+        actions: [
+          { text: "Apri il sito", href: "https://sergioprocopio.it" },
+          { text: "Guarda il codice", href: github("sergio-procopio") },
+        ],
+      },
+      drawer: {
+        line: "Trova contatti, li ordina e scrive le email con l’AI",
+        toy: "Uno schedario di plastilina che si apre. Toccalo.",
+        actions: [{ text: "Guarda il codice", href: github("database-contatti") }],
+      },
+      island: {
+        line: "Trova il punto migliore dove iniziare sulla mappa",
+        toy: "Un’isola di plastilina con un segnaposto. Toccala.",
+        actions: [{ text: "Guarda il codice", href: github("satisfactory-start-optimizer") }],
       },
     },
+    end: {
+      line: "Dammi qualcosa di vero da costruire",
+      body: "Milano o da remoto. Inglese C2. Pronto da subito.",
+      more: "Cosa ascolto e cosa guardo",
+    },
     me: {
-      playing: "in loop adesso",
-      lastPlayed: "ultimo ascolto",
-      synced: "testi sincronizzati da music companion, il mio overlay",
+      title: "Io",
+      playing: "In loop adesso",
+      lastPlayed: "Ultimo ascolto",
       films: "Film preferiti",
       rated: "voto",
-    },
-    about: {
-      title: "scrivimi.",
-      bio: "Sono Marco, junior developer fullstack a Milano, con studi di informatica alla Bicocca. Gli agenti AI sono il mio modo di lavorare, e prendo sul serio i test: oltre 400 nel mio progetto più grande.",
-      bio2: "Dal 2021 curo anche audio e luci al Teatro Procopio, circa 50 spettacoli l'anno. Cerco un ruolo junior product o fullstack, a Milano o da remoto in tutta l'UE.",
-      email: "email",
-      elsewhere: "altrove",
-      copy: "copia",
-      copied: "copiato",
-      cv: "Scarica il CV",
+      back: "Torna ai progetti",
     },
   },
-} satisfies Record<Lang, unknown>;
+} satisfies Record<Lang, { scenes: Record<SceneKey, SceneCopy> } & Record<string, unknown>>;
 
 export type Copy = (typeof copy)["en"];

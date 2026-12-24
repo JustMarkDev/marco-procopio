@@ -20,22 +20,3 @@ export const profiles = {
   lastfm: "JustMark03",
   trakt: "just-mark",
 };
-
-const screenshot = (slug: string) => ({ src: `/projects/${slug}.webp`, width: 2880, height: 1800 });
-
-export const projects = {
-  databaseContatti: { preview: screenshot("database-contatti") },
-  musicCompanion: {
-    href: "https://music-companion-orcin.vercel.app",
-    preview: { live: "https://music-companion-orcin.vercel.app" },
-  },
-  sergioProcopio: {
-    href: "https://sergioprocopio.it",
-    preview: { live: "https://sergioprocopio.it" },
-  },
-  satisfactory: {
-    href: `${links.github}/satisfactory-start-optimizer`,
-    preview: screenshot("satisfactory-start-optimizer"),
-  },
-  oss: { href: "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3AJustMarkDev" },
-};

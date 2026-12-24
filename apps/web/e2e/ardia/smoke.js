@@ -58,112 +58,72 @@ assert(
 );
 ok("home hero names Marco Procopio");
 
-const nav = await p.evaluate(() =>
-  [...document.querySelectorAll('nav[aria-label="Pages"] a')].map((link) => ({
-    href: link.getAttribute("href"),
-    label: (link.textContent || "").trim(),
+const scenes = await p.evaluate(() =>
+  [...document.querySelectorAll("[data-scene]")].map((section) => ({
+    name: (section.querySelector("[data-title]")?.textContent || "").replace(/\s+/g, " ").trim(),
+    line: (section.querySelector(".line")?.textContent || "").trim(),
+    links: [...section.querySelectorAll("a[href]")].map((link) => link.getAttribute("href")),
   })),
 );
-assert(nav.length === 4, `expected 4 page links, got ${nav.length}`);
+const expected = [
+  ["Marco Procopio", "mailto:procopiomarco@protonmail.com"],
+  ["Mekko", "mailto:procopiomarco@protonmail.com?subject=Mekko"],
+  ["Cobalt", "https://github.com/JustMarkDev/cobalt"],
+  ["Music Companion", "https://music-companion-orcin.vercel.app"],
+  ["Sergio Procopio", "https://sergioprocopio.it"],
+  ["Database Contatti", "https://github.com/JustMarkDev/database-contatti"],
+  ["Satisfactory Start Optimizer", "https://github.com/JustMarkDev/satisfactory-start-optimizer"],
+  [lang === "it" ? "Mi prendi?" : "Pick me", "https://www.linkedin.com/in/justmark"],
+];
 assert(
-  nav.every((link) => link.label.length > 0),
-  `expected every page link to have a label, got ${JSON.stringify(nav)}`,
+  scenes.map((scene) => scene.name).join() === expected.map(([name]) => name).join(),
+  `unexpected scenes: ${JSON.stringify(scenes.map((scene) => scene.name))}`,
 );
-assert(
-  nav.map((link) => link.href).join(",") === "/,/work,/me,/about",
-  `unexpected page links: ${JSON.stringify(nav.map((link) => link.href))}`,
-);
-ok("page navigation has index, work, me and about");
+ok("scenes are in the right order");
+expected.forEach(([name, href], i) => {
+  assert(scenes[i].line, `${name} has no description`);
+  assert(scenes[i].links.includes(href), `${name} should link to ${href}`);
+});
+ok("every scene has a description and its link");
 
-const homeLinks = await p.evaluate(() =>
-  [...document.querySelectorAll("main a[href]")].map((link) => link.getAttribute("href")),
-);
-assert(
-  homeLinks.includes("mailto:procopiomarco@protonmail.com"),
-  "the home page is missing the email link",
-);
-assert(
-  homeLinks.includes("https://github.com/JustMarkDev"),
-  "the home page is missing the GitHub link",
-);
-assert(
-  homeLinks.includes("https://www.linkedin.com/in/justmark"),
-  "the home page is missing the LinkedIn link",
-);
-assert(
-  homeLinks.some((href) => /^\/Marco_Procopio_CV_(EN|IT)\.pdf$/.test(href || "")),
-  `the home page is missing the CV download, got ${JSON.stringify(homeLinks)}`,
-);
-ok("home contact links and CV are present");
+const cv = scenes[0].links.find((href) => /^\/Marco_Procopio_CV_(EN|IT)\.pdf$/.test(href));
+assert(cv, `the first scene is missing the CV, got ${JSON.stringify(scenes[0].links)}`);
+const cvStatus = await p.evaluate(async (href) => (await fetch(href)).status, cv);
+assert(cvStatus === 200, `the CV responded ${cvStatus}`);
+ok("the CV can be downloaded");
 
-await p.click('nav[aria-label="Pages"] a[href="/work"]');
-await waitForPath("/work");
-ok("clicking work reaches /work");
-
-const workHeading = await p.evaluate(() =>
-  (document.querySelector("h1")?.textContent || "").trim(),
-);
-assert(
-  workHeading.includes("Work") || workHeading.includes("Lavori"),
-  `expected the work heading, got "${workHeading}"`,
-);
-const currentPage = await p.evaluate(
-  () =>
-    document
-      .querySelector('nav[aria-label="Pages"] a[aria-current="page"]')
-      ?.getAttribute("href") ?? null,
-);
-assert(currentPage === "/work", `expected /work to be marked current, got ${currentPage}`);
-ok("work page renders and its nav link is current");
-
-const rows = await p.evaluate(() =>
-  [...document.querySelectorAll("main ul li")].map((item) => {
-    const name = Array.from(item.querySelectorAll("span")).find((span) =>
-      (span.textContent || "").trim(),
-    );
-    const link = item.querySelector("a");
-    return {
-      name: name ? (name.textContent || "").trim() : "",
-      href: link ? link.getAttribute("href") : null,
-    };
-  }),
-);
-const rowByName = new Map(rows.map((row) => [row.name, row.href]));
-
-const expectedRows = {
-  "Database Contatti": null,
-  "Music Companion": "https://music-companion-orcin.vercel.app",
-  "sergioprocopio.it": "https://sergioprocopio.it",
-  "Satisfactory Optimizer": "https://github.com/JustMarkDev/satisfactory-start-optimizer",
-  "T3 Code & Raycast": "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3AJustMarkDev",
-};
-
-assert(rows.length === 5, `expected 5 project rows, got ${rows.length}`);
-for (const [name, href] of Object.entries(expectedRows)) {
-  assert(rowByName.has(name), `the work page is missing the "${name}" row`);
-  assert(
-    rowByName.get(name) === href,
-    `expected "${name}" to link to ${href}, got ${rowByName.get(name)}`,
-  );
+const webgl = await p.evaluate(() => {
+  const gl = document.createElement("canvas").getContext("webgl2");
+  return Boolean(gl?.getExtension("EXT_color_buffer_float"));
+});
+if (webgl) {
+  const deadline = Date.now() + 20_000;
+  const isLive = () => p.evaluate(() => "live" in document.querySelector("main").dataset);
+  while (!(await isLive())) {
+    assert(Date.now() < deadline, "the WebGL stage did not start");
+    await sleep(150);
+  }
+  ok("the WebGL stage starts");
 }
-ok("project rows link to the published projects");
-ok("the private Database Contatti row is not a link");
 
-await p.click('nav[aria-label="Pages"] a[href="/about"]');
-await waitForPath("/about");
-ok("clicking about reaches /about");
-
-const aboutHeading = await p.evaluate(() =>
-  (document.querySelector("h1")?.textContent || "").trim(),
+await p.evaluate(() =>
+  scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
 );
-assert(
-  aboutHeading.includes("ciao") || aboutHeading.includes("scrivimi"),
-  `expected the about heading, got "${aboutHeading}"`,
-);
-ok("about page renders");
+await sleep(700);
+await p.click('a[href="/me"]');
+await waitForPath("/me");
+const meHeading = await p.evaluate(() => (document.querySelector("h1")?.textContent || "").trim());
+assert(meHeading, "the /me page has no heading");
+ok("the last scene leads to /me");
 
-await p.click('nav[aria-label="Pages"] a[href="/"]');
+await p.click('main a[href="/"]');
 await waitForPath("/");
-ok("clicking index returns to the home page");
+ok("/me leads back to the projects");
+
+for (const old of ["/work", "/about"]) {
+  await p.goto(`${origin}${old}`);
+  await waitForPath("/");
+}
+ok("the old pages lead to the home page");
 
 say(`# ${checks} assertions passed`);
