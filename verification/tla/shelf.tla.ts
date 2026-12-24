@@ -160,6 +160,7 @@ let preShelf: Slug[] = [];
 
 export const pick = (s1: Slot, s2: Slot, s3: Slot, t: 0 | 1 | 2 | 3) => {
   if (started === 1) return;
+  if ((s1 === "none" && s2 !== "none") || (s2 === "none" && s3 !== "none")) return;
   const list = [s1, s2, s3].filter((s) => s !== "none").map(toRated);
   started = 1;
   top = t;
