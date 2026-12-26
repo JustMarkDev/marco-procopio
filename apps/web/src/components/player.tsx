@@ -26,18 +26,24 @@ export function Player({
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [heard, setHeard] = useState(0);
+  const [restart, setRestart] = useState(0);
   const song = songs[index];
 
   useEffect(() => {
-    if (playing) audio.current?.play().catch(() => setPlaying(false));
+    if (playing)
+      audio.current?.play().catch((error: unknown) => {
+        if (!(error instanceof DOMException) || error.name !== "AbortError") setPlaying(false);
+      });
     else audio.current?.pause();
-  }, [playing, index]);
+  }, [playing, index, restart]);
 
   if (!song) return <h1 className="font-display text-[clamp(3.5rem,10.5vw,11rem)]">{t.title}</h1>;
 
   const go = (step: number) => {
     setHeard(0);
-    setIndex((index + step + songs.length) % songs.length);
+    const next = (index + step + songs.length) % songs.length;
+    if (next === index) setRestart((value) => value + 1);
+    else setIndex(next);
   };
 
   return (

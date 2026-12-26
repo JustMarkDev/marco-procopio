@@ -22,8 +22,12 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
   return (
     <main className="stage">
       <Stage />
-      {scenes.map(({ key, look, size, title }, i) => {
-        const { line, toy, actions } = t.scenes[key];
+      {scenes.map(({ key, look, size, title, links: sceneLinks }, i) => {
+        const { line, toy } = t.scenes[key];
+        const actions = (["site", "repo", "demo"] as const).flatMap((kind) => {
+          const href = sceneLinks[kind];
+          return href ? [{ text: t.actions[kind], href }] : [];
+        });
         return (
           <section key={key} className="scene" data-scene={key} style={paint(look, size)}>
             <div className="layer" data-layer>

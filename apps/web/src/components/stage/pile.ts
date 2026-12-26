@@ -1,4 +1,4 @@
-export type Body = {
+type Body = {
   x: number;
   y: number;
   vx: number;

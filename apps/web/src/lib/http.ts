@@ -1,6 +1,6 @@
 import { Data, Effect, Schedule, Schema } from "effect";
 
-export class FetchError extends Data.TaggedError("FetchError")<{
+class FetchError extends Data.TaggedError("FetchError")<{
   endpoint: string;
   transient: boolean;
   cause: unknown;
@@ -8,7 +8,7 @@ export class FetchError extends Data.TaggedError("FetchError")<{
 
 class Rejected extends Error {}
 
-export const isTransient = (error: { _tag: string; transient?: boolean }) =>
+const isTransient = (error: { _tag: string; transient?: boolean }) =>
   error._tag === "TimeoutError" || (error._tag === "FetchError" && error.transient === true);
 
 export const fetchJson = <A>(url: string, schema: Schema.Decoder<A>, init?: RequestInit) =>

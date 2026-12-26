@@ -3,8 +3,7 @@
   "private": true,
   "workspaces": {
     "packages": [
-      "apps/*",
-      "packages/*"
+      "apps/*"
     ],
     "catalog": {
       "typescript": "^7.0.2",
@@ -23,28 +22,21 @@
   "type": "module",
   "scripts": {
     "dev": "vp run -r dev",
-    "dev:web": "vp run --filter web dev",
     "build": "vp run -r build",
     "check": "vp check && bun run typecheck",
     "typecheck": "bun check --no-script -p apps/web",
     "lint": "vp lint",
     "format": "vp fmt",
     "test": "vp test run --passWithNoTests",
-    "test:tear": "vp test run apps/web/language.property.test.ts",
     "formal": "vp run --cache formal:models",
     "formal:models": "tla \"verification/tla/*.tla.ts\" -noTE",
     "test:e2e": "vp run --filter web test:e2e",
-    "staged": "vp staged",
-    "hooks:setup": "vp config",
-    "env:generate": "varlock codegen --path ./apps/web/",
     "postinstall": "varlock codegen --path ./apps/web/",
     "prepare": "vp config"
   },
   "devDependencies": {
     "@anomaly/tear": "0.4.0",
-    "@marco-procopio/config": "workspace:*",
     "@types/node": "catalog:",
-    "rolldown": "1.5.1",
     "tla": "0.0.22",
     "typescript": "catalog:",
     "varlock": "catalog:",
@@ -52,7 +44,7 @@
     "vite-plus": "catalog:"
   },
   "overrides": {
-    "@next/env": "npm:@varlock/nextjs-integration@1.2.2",
+    "@next/env": "npm:@varlock/nextjs-integration@1.2.5",
     "vite": "catalog:"
   },
   "devEngines": {

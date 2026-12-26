@@ -1,11 +1,11 @@
 import { Effect, Schema } from "effect";
 
-import { ENV } from "@/env.server";
+import { ENV } from "@/env";
 import { profiles } from "@/lib/content";
 import { fetchJson, orElse } from "@/lib/http";
 import { pickShelf } from "@/lib/shelf";
 
-export type Favorite = {
+type Favorite = {
   title: string;
   href: string;
   image?: string;

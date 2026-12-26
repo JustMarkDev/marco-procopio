@@ -7,7 +7,7 @@ void main() {
 }
 `;
 
-export type Program = {
+type Program = {
   use: () => void;
   set: (name: string, ...values: number[]) => void;
   list: (name: string, values: number[]) => void;
@@ -74,7 +74,7 @@ export function createTexture(gl: GL, wrap: number = gl.CLAMP_TO_EDGE) {
   return texture;
 }
 
-export type Target = {
+type Target = {
   texture: WebGLTexture;
   buffer: WebGLFramebuffer;
   width: number;

@@ -46,7 +46,6 @@ type Room = {
   grow: number;
   here: boolean;
   hopped: boolean;
-  shown: number;
   clip: string;
 };
 
@@ -115,7 +114,6 @@ export async function startStage(root: HTMLElement, canvas: HTMLCanvasElement) {
       grow: -1,
       here: false,
       hopped: false,
-      shown: 0,
       clip: "",
     };
   });
@@ -671,7 +669,8 @@ export async function startStage(root: HTMLElement, canvas: HTMLCanvasElement) {
     (event) => {
       if (!grip || !pile) return;
       const index = pile.bodies.indexOf(grip.body);
-      if (Math.hypot(event.clientX - from.x, event.clientY - from.y) < 8) smooth(rooms[index]!);
+      if (index >= 0 && Math.hypot(event.clientX - from.x, event.clientY - from.y) < 8)
+        smooth(rooms[index]!);
       grip = null;
       wake();
     },

@@ -233,8 +233,11 @@
 }
 
 .end .words {
-  inset: clamp(20px, 4vh, 44px) 3.4vw auto;
+  inset: clamp(20px, 4vh, 44px) 3.4vw auto auto;
+  flex-direction: column;
+  gap: 20px;
   align-items: flex-start;
+  width: min(40vw, 560px);
 }
 
 .end .title {
@@ -245,13 +248,6 @@
 
 .end .title-line {
   font-size: calc(min(var(--cap), 46vw / var(--em)) * var(--fit, 1));
-}
-
-.end .words {
-  left: auto;
-  flex-direction: column;
-  gap: 20px;
-  width: min(40vw, 560px);
 }
 
 .end .words > :first-child,
@@ -454,6 +450,13 @@ html:has(.me) {
     margin-top: 3svh;
     gap: 14px;
   }
+  .player {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .record {
+    width: min(70vw, 420px);
+  }
 }
 
 @media (max-width: 760px), (max-aspect-ratio: 4/5), (pointer: coarse) {
@@ -465,16 +468,6 @@ html:has(.me) {
     height: 100lvh;
     scroll-snap-align: start;
     scroll-snap-stop: always;
-  }
-}
-
-@media (max-width: 760px), (max-aspect-ratio: 4/5) {
-  .player {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-  .record {
-    width: min(70vw, 420px);
   }
 }
 

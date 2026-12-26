@@ -120,7 +120,7 @@ export const lens: Record<SceneKey, [pitch: number, span: number]> = {
   island: [-0.55, 200],
 };
 
-export type Feet = [down: number, wide: number, dark: number];
+type Feet = [down: number, wide: number, dark: number];
 export const feet: Record<SceneKey, Feet> = {
   gecko: [0.4, 0.3, 0.5],
   car: [0.42, 0.42, 0.6],

@@ -1,7 +1,15 @@
+import { links } from "@/lib/content";
+
 export type SceneKey = "gecko" | "car" | "brace" | "note" | "mask" | "drawer" | "island";
 export type Look = { back: string; ink: string; type: string };
 export type Line = { em: number; words: [text: string, em: number][] };
-export type Scene = { key: SceneKey; look: Look; size: number; title: Line[] };
+type Scene = {
+  key: SceneKey;
+  look: Look;
+  size: number;
+  title: Line[];
+  links: { site?: string; repo?: string; demo?: string };
+};
 
 export const scenes: Scene[] = [
   {
@@ -17,18 +25,21 @@ export const scenes: Scene[] = [
         ],
       },
     ],
+    links: {},
   },
   {
     key: "car",
     look: { back: "#0fa65a", ink: "#04331b", type: "#eaffc2" },
     size: 75,
     title: [{ em: 2.99, words: [["Mekko", 2.99]] }],
+    links: { demo: `${links.email}?subject=Mekko` },
   },
   {
     key: "brace",
     look: { back: "#1546e0", ink: "#ffffff", type: "#ffd98a" },
     size: 70,
     title: [{ em: 2.97, words: [["Cobalt", 2.97]] }],
+    links: { site: "https://cobaltforge.dev", repo: `${links.github}/cobalt` },
   },
   {
     key: "note",
@@ -43,6 +54,10 @@ export const scenes: Scene[] = [
         ],
       },
     ],
+    links: {
+      site: "https://music-companion-orcin.vercel.app",
+      repo: `${links.github}/music-companion`,
+    },
   },
   {
     key: "mask",
@@ -57,6 +72,7 @@ export const scenes: Scene[] = [
         ],
       },
     ],
+    links: { site: "https://sergioprocopio.it", repo: `${links.github}/sergio-procopio` },
   },
   {
     key: "drawer",
@@ -71,6 +87,7 @@ export const scenes: Scene[] = [
         ],
       },
     ],
+    links: { repo: `${links.github}/database-contatti` },
   },
   {
     key: "island",
@@ -86,6 +103,7 @@ export const scenes: Scene[] = [
         ],
       },
     ],
+    links: { repo: `${links.github}/satisfactory-start-optimizer` },
   },
 ];
 

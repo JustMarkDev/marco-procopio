@@ -4,26 +4,9 @@ export default defineConfig({
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
-    ignorePatterns: [
-      "node_modules/**",
-      "**/node_modules/**",
-      "apps/web/.next/**",
-      "apps/web/out/**",
-    ],
     options: {
       typeAware: true,
     },
-  },
-  fmt: {
-    ignorePatterns: [
-      "node_modules/**",
-      "**/node_modules/**",
-      "apps/web/.next/**",
-      "apps/web/out/**",
-    ],
-    singleQuote: false,
-    semi: true,
-    sortPackageJson: true,
   },
   test: {
     exclude: ["**/node_modules/**", "**/e2e/**", "apps/web/.next/**"],

@@ -16,6 +16,17 @@ export type Sheets = Record<string, WebGLTexture | undefined>;
 
 const frame = () => new Promise<number>(requestAnimationFrame);
 
+const wait = (signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", done);
+      resolve();
+    };
+    const timer = setTimeout(done, 1000);
+    signal.addEventListener("abort", done, { once: true });
+  });
+
 async function loadSheet(gl: GL, name: string, rows: number, signal: AbortSignal) {
   const response = await fetch(`/clay/${name}.webp`, { signal });
   if (!response.ok) throw new Error(`${name} responded ${response.status}`);
@@ -43,10 +54,19 @@ export function loadSheets(gl: GL, key: SceneKey | "pile", small: boolean, wake:
   const sheets: Sheets = {};
   const stop = new AbortController();
   const load = async (slot: string, name: string, rows: number) => {
-    const texture = await loadSheet(gl, name, rows, stop.signal);
-    if (stop.signal.aborted) gl.deleteTexture(texture);
-    else sheets[slot] = texture;
-    wake();
+    while (!stop.signal.aborted) {
+      try {
+        const texture = await loadSheet(gl, name, rows, stop.signal);
+        if (stop.signal.aborted) gl.deleteTexture(texture);
+        else sheets[slot] = texture;
+        wake();
+        return;
+      } catch (error) {
+        if (stop.signal.aborted) return;
+        console.error(error);
+        await wait(stop.signal);
+      }
+    }
   };
   const run = async () => {
     if (key === "pile")
@@ -62,13 +82,9 @@ export function loadSheets(gl: GL, key: SceneKey | "pile", small: boolean, wake:
     } else
       await Promise.all([load("act", `${key}-act`, 1), load("actRelief", `${key}-act-relief`, 1)]);
   };
-  const done = run().then(
-    () => true,
-    () => false,
-  );
+  run().catch((error) => stop.signal.aborted || console.error(error));
   return {
     sheets,
-    done,
     drop: () => {
       stop.abort();
       for (const [slot, texture] of Object.entries(sheets)) {
