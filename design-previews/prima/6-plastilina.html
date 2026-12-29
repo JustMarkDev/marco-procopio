@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Marco Procopio, junior full-stack developer in Milan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@500..800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        background: #74cdf4;
+        font-family: "Gabarito", sans-serif;
+        font-weight: 500;
+        font-size: 19px;
+        line-height: 1.35;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 0.18em;
+        text-decoration-thickness: 2px;
+      }
+      :focus-visible {
+        outline: 4px solid currentColor;
+        outline-offset: 4px;
+        border-radius: 6px;
+      }
+      .scene {
+        position: relative;
+        height: 170svh;
+        clip-path: inset(0);
+        background: var(--back);
+        color: var(--ink);
+      }
+      .scene:first-child {
+        height: 130svh;
+      }
+      .fixed {
+        position: fixed;
+        inset: 0;
+        height: 100svh;
+        overflow: hidden;
+      }
+      .title {
+        position: absolute;
+        inset: clamp(8px, 2vh, 24px) 3vw auto;
+        font-family: "Bagel Fat One", sans-serif;
+        font-weight: 400;
+        font-size: 100px;
+        line-height: 0.86;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+        color: var(--type);
+      }
+      .title span {
+        display: block;
+        width: max-content;
+        margin: 0 auto;
+      }
+      .toy {
+        position: absolute;
+        left: 50%;
+        bottom: -2vh;
+        width: min(78vh, 62vw);
+        aspect-ratio: 1;
+        translate: -50% 0;
+        cursor: grab;
+        touch-action: pan-y;
+      }
+      .toy:active {
+        cursor: grabbing;
+      }
+      .left,
+      .right {
+        position: absolute;
+        bottom: clamp(20px, 4.4vh, 48px);
+        width: min(25vw, 370px);
+      }
+      .left {
+        left: 3.4vw;
+      }
+      .right {
+        right: 3.4vw;
+      }
+      .pitch {
+        font-size: clamp(26px, 2.5vw, 40px);
+        font-weight: 800;
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+      }
+      .right p + p,
+      .links {
+        margin-top: 14px;
+      }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .links a {
+        display: inline-block;
+        background: var(--ink);
+        color: var(--back);
+        font-weight: 700;
+        text-decoration: none;
+        padding: 11px 18px 12px;
+        border-radius: 14px;
+        transition: transform 0.15s;
+      }
+      .links a:hover {
+        transform: rotate(-2deg) scale(1.05);
+      }
+      #pit {
+        position: relative;
+        height: 100svh;
+        min-height: 640px;
+        overflow: hidden;
+        background: #ffe9d2;
+        color: #2a1208;
+      }
+      #pit canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: pan-y;
+        cursor: grab;
+      }
+      #pit > div {
+        position: relative;
+        pointer-events: none;
+        padding: clamp(24px, 5vh, 56px) 3.4vw;
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 20px 5vw;
+      }
+      #pit a {
+        pointer-events: auto;
+      }
+      #pit h2 {
+        font-family: "Bagel Fat One", sans-serif;
+        font-weight: 400;
+        font-size: clamp(56px, 9vw, 150px);
+        line-height: 0.86;
+        letter-spacing: -0.02em;
+        color: #ff5405;
+      }
+      #pit .links {
+        --ink: #2a1208;
+        --back: #ffe9d2;
+      }
+      @media (max-width: 760px) {
+        body {
+          font-size: 17px;
+        }
+        .title {
+          inset: 14px 4vw auto;
+        }
+        .toy {
+          width: 88vw;
+          bottom: 25svh;
+        }
+        .left,
+        .right {
+          width: auto;
+          left: 5vw;
+          right: 5vw;
+        }
+        .left {
+          bottom: 19svh;
+        }
+        .right {
+          bottom: 20px;
+        }
+        .right .body {
+          display: none;
+        }
+        .right p + .links {
+          margin-top: 10px;
+        }
+        #pit > div {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .links a {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="scenes"></main>
+    <section id="pit">
+      <canvas id="pile" aria-hidden="true"></canvas>
+      <div>
+        <h2>Come play</h2>
+        <div>
+          <p class="pitch">I want a junior role on a team that makes things.</p>
+          <p style="margin-top: 14px">
+            Milan, hybrid or on-site, or remote from Italy. Italian native, English C2.
+          </p>
+          <div class="links">
+            <a href="mailto:procopiomarco@protonmail.com">Write to me</a>
+            <a href="../../apps/web/public/Marco_Procopio_CV_EN.pdf">Download the CV</a>
+            <a href="https://github.com/JustMarkDev">GitHub</a>
+            <a href="https://www.linkedin.com/in/justmark">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
+    <script src="assets/work.js"></script>
+    <script>
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const LOOK = {
+        gecko: ["#2a1fd6", "#ffffff", "#ffc21a", 0],
+        note: ["#ffc91f", "#33101f", "#ffffff", 2],
+        drawer: ["#ffafcb", "#3a0a20", "#e5195f", 2],
+        island: ["#5a2be2", "#ffffff", "#ffb7f1", 1],
+        mask: ["#9ceac4", "#082f22", "#0a7a55", 22],
+        branch: ["#ff7a1a", "#1b0d3d", "#fff0dc", 2],
+        planner: ["#1f5bff", "#ffffff", "#bfe0ff", 22],
+      };
+      const work = Object.fromEntries(window.WORK.map((entry) => [entry.key, entry]));
+      const hero = {
+        key: "gecko",
+        hero: true,
+        look: ["#74cdf4", "#0c2a4a", "#ffffff", 0],
+        name: "Marco Procopio",
+        pitch: "I build apps with a bit of character.",
+        body: "Junior full-stack developer in Milan. The gecko is from Mekko, my app that explains cars. It is watching your pointer.",
+        proof: "",
+        links: [
+          ["Download the CV", "../../apps/web/public/Marco_Procopio_CV_EN.pdf"],
+          ["Write to me", "mailto:procopiomarco@protonmail.com"],
+        ],
+      };
+      const list = [hero, ...window.WORK];
+      const main = document.getElementById("scenes");
+      main.innerHTML = list
+        .map((entry) => {
+          const [back, ink, type] = entry.look ?? LOOK[entry.key];
+          const tag = entry.hero ? "h1" : "h2";
+          return `<section class="scene" style="--back:${back};--ink:${ink};--type:${type}"><div class="fixed">
+            <${tag} class="title" data-name="${entry.name}"></${tag}>
+            <canvas class="toy" role="img" aria-label="${entry.hero ? "A clay gecko in a cap" : `Clay model for ${entry.name}`}"></canvas>
+            <div class="left"><p class="pitch">${entry.pitch}</p></div>
+            <div class="right"><p class="body">${entry.body}</p>${entry.proof ? `<p>${entry.proof}</p>` : ""}<div class="links">${entry.links.map(([text, href]) => `<a href="${href}">${text}</a>`).join("")}</div></div>
+          </div></section>`;
+        })
+        .join("");
+
+      const fit = () => {
+        const tall = innerWidth < 760;
+        for (const title of document.querySelectorAll(".title")) {
+          const name = title.dataset.name;
+          const lines = tall || name.length > 17 ? name.split(" ") : [name];
+          title.innerHTML = lines.map((line) => `<span>${line}</span>`).join(" ");
+          const room = title.clientWidth;
+          const cap = (innerHeight * (tall ? 0.15 : lines.length > 1 ? 0.24 : 0.42)) / 0.86;
+          for (const span of title.children) {
+            span.style.fontSize = "100px";
+            span.style.fontSize = `${Math.min(cap, (100 * room) / span.offsetWidth)}px`;
+          }
+        }
+      };
+
+      const image = (src) => {
+        const item = new Image();
+        item.src = src;
+        return item;
+      };
+      const sheets = {};
+      const sheet = (key) =>
+        (sheets[key] ??= image(`assets/clay/${key}-${key === "gecko" ? "look" : "spin"}.webp`));
+      const YAW = [-0.9, -0.7, -0.5, -0.32, -0.16, 0, 0.16, 0.32, 0.5, 0.7, 0.9];
+      const PITCH = [0.42, 0.21, 0, -0.21, -0.42];
+      const nearest = (table, value) =>
+        table.reduce(
+          (best, item, i) => (Math.abs(item - value) < Math.abs(table[best] - value) ? i : best),
+          0,
+        );
+      const gaze = { x: 0, y: 0, tx: 0, ty: 0 };
+      let twist = 0;
+      let speed = 0;
+      let held = null;
+      const scenes = [...main.children].map((section, i) => ({
+        section,
+        entry: list[i],
+        canvas: section.querySelector("canvas"),
+        shown: "",
+      }));
+      const paint = () => {
+        for (const scene of scenes) {
+          const box = scene.section.getBoundingClientRect();
+          if (box.bottom < 0 || box.top > innerHeight) continue;
+          const { canvas, entry } = scene;
+          const img = sheet(entry.key);
+          if (!img.complete || !img.naturalWidth) {
+            img.onload = wake;
+            continue;
+          }
+          let col;
+          let row;
+          let side;
+          if (entry.key === "gecko") {
+            side = img.naturalWidth / YAW.length;
+            col = nearest(YAW, gaze.x);
+            row = nearest(PITCH, gaze.y);
+          } else {
+            side = 440;
+            const rest = LOOK[entry.key][3];
+            const travel = box.top / box.height;
+            const turn = Math.round(rest - travel * 24 + twist);
+            const at = ((turn % 24) + 24) % 24;
+            col = at % 6;
+            row = Math.floor(at / 6);
+          }
+          const size = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2));
+          const stamp = `${col}/${row}/${size}`;
+          if (scene.shown === stamp) continue;
+          scene.shown = stamp;
+          canvas.width = canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, col * side, row * side, side, side, 0, 0, size, size);
+        }
+      };
+      let running = false;
+      const tick = () => {
+        const ease = calm ? 1 : 0.16;
+        gaze.x += (gaze.tx - gaze.x) * ease;
+        gaze.y += (gaze.ty - gaze.y) * ease;
+        if (!held) {
+          twist += speed;
+          speed *= 0.94;
+          if (calm) speed = 0;
+        }
+        paint();
+        running =
+          Math.abs(speed) > 0.01 || Math.abs(gaze.tx - gaze.x) + Math.abs(gaze.ty - gaze.y) > 0.01;
+        if (running) requestAnimationFrame(tick);
+      };
+      const wake = () => {
+        if (running) return;
+        running = true;
+        requestAnimationFrame(tick);
+      };
+      addEventListener("pointermove", (event) => {
+        gaze.tx = Math.max(-0.9, Math.min(0.9, (event.clientX / innerWidth - 0.5) * 2.1));
+        gaze.ty = Math.max(-0.42, Math.min(0.42, (0.62 - event.clientY / innerHeight) * 1.05));
+        if (held) {
+          const move = (held.x - event.clientX) / 26;
+          twist += move;
+          speed = move;
+          held.x = event.clientX;
+        }
+        wake();
+      });
+      for (const { canvas } of scenes)
+        canvas.addEventListener("pointerdown", (event) => {
+          held = { x: event.clientX };
+          speed = 0;
+          canvas.setPointerCapture(event.pointerId);
+        });
+      for (const type of ["pointerup", "pointercancel"])
+        addEventListener(type, () => {
+          held = null;
+          wake();
+        });
+      addEventListener("scroll", wake, { passive: true });
+      addEventListener("resize", () => {
+        fit();
+        for (const scene of scenes) scene.shown = "";
+        wake();
+      });
+      fit();
+      document.fonts.load('100px "Bagel Fat One"').then(fit);
+      wake();
+      const warm = new IntersectionObserver(
+        (entries) => {
+          for (const seen of entries)
+            if (seen.isIntersecting) {
+              sheet(list[scenes.findIndex((scene) => scene.section === seen.target)].key).onload =
+                wake;
+              warm.unobserve(seen.target);
+            }
+        },
+        { rootMargin: "120% 0px" },
+      );
+      for (const scene of scenes) warm.observe(scene.section);
+
+      const pit = document.getElementById("pit");
+      const pile = document.getElementById("pile");
+      const start = () => {
+        const { Engine, Bodies, Composite, Body, Query } = Matter;
+        const engine = Engine.create();
+        const width = pit.clientWidth;
+        const height = pit.clientHeight;
+        const dpr = Math.min(devicePixelRatio, 2);
+        pile.width = width * dpr;
+        pile.height = height * dpr;
+        const ctx = pile.getContext("2d");
+        const unit = Math.min(width / (width < 760 ? 3.1 : 5.4), height / 3.2, 250);
+        const size = {
+          gecko: 0.47,
+          note: 0.45,
+          drawer: 0.46,
+          island: 0.45,
+          mask: 0.47,
+          branch: 0.46,
+          planner: 0.46,
+        };
+        const keys = width < 760 ? Object.keys(size) : [...Object.keys(size), ...Object.keys(size)];
+        const toys = keys.map((key, i) => {
+          const body = Bodies.circle(
+            width * (0.12 + 0.76 * ((i * 0.618) % 1)),
+            calm ? height - unit : -unit * (0.6 + i * 0.75),
+            unit * size[key],
+            { restitution: 0.35, friction: 0.4, frictionAir: 0.008, angle: (i % 5) * 0.2 - 0.4 },
+          );
+          body.clay = image(`assets/clay/${key}.webp`);
+          return body;
+        });
+        const wall = (x, y, w, h) => Bodies.rectangle(x, y, w, h, { isStatic: true });
+        Composite.add(engine.world, [
+          ...toys,
+          wall(width / 2, height + 40, width * 2, 80),
+          wall(-40, 0, 80, height * 12),
+          wall(width + 40, 0, 80, height * 12),
+        ]);
+        let grip = null;
+        const point = (event) => {
+          const box = pile.getBoundingClientRect();
+          return { x: event.clientX - box.left, y: event.clientY - box.top };
+        };
+        pile.addEventListener("pointerdown", (event) => {
+          const at = point(event);
+          const body = Query.point(toys, at)[0];
+          if (!body) return;
+          event.preventDefault();
+          pile.setPointerCapture(event.pointerId);
+          grip = { body, at };
+        });
+        pile.addEventListener("pointermove", (event) => {
+          if (grip) grip.at = point(event);
+        });
+        for (const type of ["pointerup", "pointercancel"])
+          pile.addEventListener(type, () => (grip = null));
+        let visible = true;
+        new IntersectionObserver(([seen]) => {
+          const was = visible;
+          visible = seen.isIntersecting;
+          if (visible && !was) requestAnimationFrame(loop);
+        }).observe(pit);
+        const loop = () => {
+          if (!visible) return;
+          if (grip)
+            Body.setVelocity(grip.body, {
+              x: (grip.at.x - grip.body.position.x) * 0.22,
+              y: (grip.at.y - grip.body.position.y) * 0.22,
+            });
+          Engine.update(engine, 16.6);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, width, height);
+          for (const body of toys) {
+            ctx.save();
+            ctx.translate(body.position.x, body.position.y);
+            ctx.rotate(body.angle);
+            const reach = unit * 0.56;
+            if (body.clay.naturalWidth)
+              ctx.drawImage(body.clay, -reach, -reach, reach * 2, reach * 2);
+            ctx.restore();
+          }
+          requestAnimationFrame(loop);
+        };
+        loop();
+      };
+      new IntersectionObserver(
+        ([seen], self) => {
+          if (!seen.isIntersecting) return;
+          self.disconnect();
+          start();
+        },
+        { threshold: 0.25 },
+      ).observe(pit);
+    </script>
+  </body>
+</html>

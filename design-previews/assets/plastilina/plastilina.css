@@ -1,0 +1,301 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  background: #74cdf4;
+  font-family: "Gabarito", sans-serif;
+  font-weight: 500;
+  font-size: clamp(17px, 1.38vw, 20px);
+  line-height: 1.3;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 2px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+.scene {
+  position: relative;
+  height: 160svh;
+  clip-path: inset(0);
+  background: var(--back);
+  color: var(--ink);
+}
+.scene:first-child {
+  height: 130svh;
+}
+.fixed {
+  position: fixed;
+  inset: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.title {
+  position: absolute;
+  inset: clamp(8px, 2vh, 24px) 3vw auto;
+  font-family: "Bagel Fat One", sans-serif;
+  font-weight: 400;
+  font-size: 100px;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--type);
+  transition:
+    translate 0.45s cubic-bezier(0.5, 0, 0.2, 1),
+    opacity 0.3s;
+}
+.title span {
+  display: block;
+  width: max-content;
+  margin: 0 auto;
+}
+.toy {
+  position: absolute;
+  left: 50%;
+  bottom: 1vh;
+  width: min(var(--size, 78vh), 62vw);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  transform-origin: 50% 92%;
+  touch-action: pan-y;
+  transition:
+    left 0.5s cubic-bezier(0.4, 1.3, 0.5, 1),
+    bottom 0.5s cubic-bezier(0.4, 1.3, 0.5, 1),
+    scale 0.5s cubic-bezier(0.4, 1.3, 0.5, 1);
+}
+.toy:focus-visible {
+  outline-offset: -10px;
+  border-radius: 40px;
+}
+.toy canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.toy.squash {
+  animation: squash 0.55s;
+}
+@keyframes squash {
+  0% {
+    transform: scale(1);
+  }
+  22% {
+    transform: scale(1.09, 0.88);
+  }
+  48% {
+    transform: scale(0.95, 1.06);
+  }
+  72% {
+    transform: scale(1.02, 0.98);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.left,
+.right {
+  position: absolute;
+  bottom: clamp(20px, 4.4vh, 48px);
+  z-index: 2;
+}
+.left {
+  left: 3.4vw;
+  width: min(25vw, 390px);
+}
+.right {
+  right: 3.4vw;
+  width: min(26vw, 410px);
+}
+.pitch {
+  font-size: clamp(27px, 2.7vw, 44px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.right p {
+  text-wrap: balance;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+.links > * {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--back);
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.6em 0.8em 0.65em;
+  border-radius: 16px;
+  transition: transform 0.15s;
+}
+.links > :hover {
+  transform: rotate(-2deg) scale(1.05);
+}
+.links > .quiet {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  padding-inline: 6px;
+}
+.film {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 4vh;
+  height: min(70vh, 53vw);
+  aspect-ratio: 16 / 9;
+  translate: -50% 0;
+  overflow: hidden;
+  border-radius: 34px;
+  background: var(--ink);
+  clip-path: circle(0 at 50% 100%);
+  visibility: hidden;
+  transition:
+    clip-path 0.5s cubic-bezier(0.5, 0, 0.2, 1),
+    visibility 0s 0.5s;
+}
+.film > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.open .film {
+  clip-path: circle(130% at 50% 100%);
+  visibility: visible;
+  transition:
+    clip-path 0.6s cubic-bezier(0.3, 0, 0.2, 1),
+    visibility 0s;
+}
+.open .title {
+  translate: 0 -120%;
+  opacity: 0;
+}
+.open .toy {
+  z-index: 2;
+  scale: 0.46;
+  bottom: 0;
+}
+#pit {
+  position: relative;
+  height: 100svh;
+  min-height: 640px;
+  overflow: hidden;
+  background: #ffe9d2;
+  color: #2a1208;
+  --ink: #2a1208;
+  --back: #ffe9d2;
+}
+#pile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+#pile:active {
+  cursor: grabbing;
+}
+#end {
+  position: relative;
+  pointer-events: none;
+  padding: clamp(24px, 4vh, 48px) 3.4vw;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px 4vw;
+}
+#end a {
+  pointer-events: auto;
+}
+#end h2 {
+  font-family: "Bagel Fat One", sans-serif;
+  font-weight: 400;
+  font-size: clamp(64px, 11.5vw, 200px);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: #ff5405;
+}
+#end .pitch {
+  margin-bottom: 14px;
+}
+@media (max-width: 760px) {
+  body {
+    font-size: 18px;
+  }
+  .title {
+    inset: 16px 4vw auto;
+  }
+  .toy {
+    width: min(94vw, 43svh);
+    bottom: 27svh;
+  }
+  .left,
+  .right {
+    width: auto;
+    left: 5vw;
+    right: 5vw;
+  }
+  .left {
+    position: static;
+  }
+  .words {
+    position: absolute;
+    z-index: 2;
+    inset: auto 5vw 22px;
+  }
+  .right {
+    position: static;
+    margin-top: 8px;
+  }
+  .links {
+    margin-top: 14px;
+  }
+  .links > * {
+    padding: 11px 16px 12px;
+  }
+  .film {
+    width: 92vw;
+    height: auto;
+    top: 15svh;
+    border-radius: 22px;
+  }
+  .open .toy {
+    scale: 0.66;
+    bottom: 26svh;
+  }
+  #end {
+    grid-template-columns: 1fr;
+  }
+  #end h2 {
+    font-size: 19vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  .open .film {
+    transition: none;
+    animation: none !important;
+  }
+}
