@@ -13,7 +13,7 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
     "babel-plugin-react-compiler": "^1.0.0",
-    "effect": "^4.2.1",
+    "effect": "^4.2.2",
     "next": "^16.5.3",
     "react": "catalog:",
     "react-dom": "catalog:",
